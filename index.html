@@ -2147,102 +2147,9 @@
             };
         }
 
-        const DEFAULT_MOTO_DRIVERS = [
-            {
-                id: 'drv_m_1',
-                serviceType: 'moto',
-                name: 'Hassan Benali',
-                phone: '0661102030',
-                taxiNumber: '',
-                motoPlate: '1425 أ 40',
-                password: '0123',
-                quartier: 'Guéliz',
-                status: 'disponible',
-                isOnline: true,
-                blockedUntil: null
-            },
-            {
-                id: 'drv_m_2',
-                serviceType: 'moto',
-                name: 'Brahim Oukacha',
-                phone: '0662457890',
-                taxiNumber: '',
-                motoPlate: '3890-B-40',
-                password: '0456',
-                quartier: 'Jemaa el-Fna',
-                status: 'disponible',
-                isOnline: true,
-                blockedUntil: null
-            },
-            {
-                id: 'drv_m_3',
-                serviceType: 'moto',
-                name: 'Rachid Tazi',
-                phone: '0663987654',
-                taxiNumber: '',
-                motoPlate: '0912 د 40',
-                password: '0789',
-                quartier: 'Gare ONCF Marrakech',
-                status: 'occupe',
-                isOnline: true,
-                blockedUntil: null
-            },
-            {
-                id: 'drv_m_4',
-                serviceType: 'moto',
-                name: 'Omar El Mansouri',
-                phone: '0664112233',
-                taxiNumber: '',
-                motoPlate: '5104-M-40',
-                password: '0000',
-                quartier: 'Massira 1',
-                status: 'absent',
-                isOnline: true,
-                blockedUntil: null
-            }
-        ];
+        const DEFAULT_MOTO_DRIVERS = [];
 
-        const DEFAULT_TAXI_DRIVERS = [
-            {
-                id: 'drv_t_1',
-                serviceType: 'taxi',
-                name: 'Abdelilah El Fassi',
-                phone: '0665112233',
-                taxiNumber: '112',
-                motoPlate: '8421 أ 40',
-                password: '0123',
-                quartier: 'Aéroport Marrakech-Ménara',
-                status: 'disponible',
-                isOnline: true,
-                blockedUntil: null
-            },
-            {
-                id: 'drv_t_2',
-                serviceType: 'taxi',
-                name: 'Karim Zahidi',
-                phone: '0666778899',
-                taxiNumber: '248',
-                motoPlate: '6190-T-40',
-                password: '0456',
-                quartier: 'Hivernage',
-                status: 'disponible',
-                isOnline: true,
-                blockedUntil: null
-            },
-            {
-                id: 'drv_t_3',
-                serviceType: 'taxi',
-                name: 'Driss Chraibi',
-                phone: '0667334455',
-                taxiNumber: '305',
-                motoPlate: '2740 ب 40',
-                password: '0789',
-                quartier: 'Gare ONCF Marrakech',
-                status: 'occupe',
-                isOnline: true,
-                blockedUntil: null
-            }
-        ];
+        const DEFAULT_TAXI_DRIVERS = [];
 
         function normalizeClientDriver(d) {
             const plate = sanitizeMotoPlate(d.motoPlate || '');
@@ -2359,9 +2266,7 @@
                         ? data.reclamations.filter(r => !r.serviceType || r.serviceType === currentServiceMode).map(normalizeClientReclamation)
                         : [];
 
-                    if (drivers.length > 0) {
-                        localStorage.setItem(keys.DRIVERS, JSON.stringify(drivers));
-                    }
+                    localStorage.setItem(keys.DRIVERS, JSON.stringify(drivers));
                     localStorage.setItem(keys.REQUESTS, JSON.stringify(requests));
                     localStorage.setItem(keys.RECLAMATIONS, JSON.stringify(recs));
 
@@ -2395,9 +2300,7 @@
             const keys = getStorageKeys();
             const data = localStorage.getItem(keys.DRIVERS);
             if (!data) {
-                const defaults = isTaxiMode() ? DEFAULT_TAXI_DRIVERS : DEFAULT_MOTO_DRIVERS;
-                localStorage.setItem(keys.DRIVERS, JSON.stringify(defaults));
-                return defaults.map(normalizeClientDriver);
+                return [];
             }
             return JSON.parse(data).map(normalizeClientDriver);
         }
