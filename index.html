@@ -1,0 +1,3919 @@
+﻿<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+    <!-- Viewport configuration for responsive mobile-first rendering -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Kech Move - Ma Moto & Mon Taxi</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome 6 -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <!-- SweetAlert2 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.5/dist/sweetalert2.min.css" rel="stylesheet">
+    <!-- Google Fonts: Plus Jakarta Sans, Poppins & Cairo (Arabe + Français) -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* Design tokens inspired by Marrakech terracotta, saffron gold, and deep slate */
+        :root {
+            --ochre-primary: #C2410C;
+            --ochre-deep: #7C2D12;
+            --ochre-glow: rgba(194, 65, 12, 0.16);
+            --saffron-gold: #F59E0B;
+            --saffron-light: #FEF3C7;
+            --midnight-slate: #0F172A;
+            --midnight-card: #1E293B;
+            --surface-bg: #F6F7FB;
+            --surface-card: #FFFFFF;
+            --text-main: #0F172A;
+            --text-muted: #64748B;
+            --border-subtle: #E2E8F0;
+            --emerald-live: #10B981;
+            --amber-busy: #F59E0B;
+            --crimson-off: #EF4444;
+        }
+
+        body.mode-taxi {
+            --ochre-primary: #D97706;
+            --ochre-deep: #92400E;
+            --ochre-glow: rgba(217, 119, 6, 0.18);
+        }
+
+        * {
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', 'Cairo', 'Poppins', sans-serif;
+            background-color: var(--surface-bg);
+            background-image:
+                radial-gradient(circle at 12% 4%, rgba(245, 158, 11, 0.12) 0%, transparent 34%),
+                radial-gradient(circle at 88% 12%, rgba(194, 65, 12, 0.10) 0%, transparent 38%);
+            color: var(--text-main);
+            padding-top: 76px;
+            padding-bottom: 98px;
+            user-select: none;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        input, textarea, .moto-plate-text {
+            user-select: text;
+        }
+
+        /* ====================================================== */
+        /* WELCOME CHOICE OVERLAY (2 ÉTAPES : RÔLE & SERVICE)     */
+        /* ====================================================== */
+        .welcome-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 3000;
+            background:
+                radial-gradient(circle at 16% 18%, rgba(245, 158, 11, 0.22), transparent 45%),
+                radial-gradient(circle at 86% 78%, rgba(194, 65, 12, 0.34), transparent 48%),
+                linear-gradient(155deg, #1E2530 0%, #1C212B 52%, #3B1E10 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 20px;
+            overflow-y: auto;
+            transition: opacity 0.28s ease, visibility 0.28s ease;
+        }
+
+        .welcome-overlay.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .welcome-direct-content {
+            width: 100%;
+            max-width: 490px;
+            color: #FFFFFF;
+            animation: overlayPop 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .welcome-brand-logo {
+            width: 68px;
+            height: 68px;
+            border-radius: 22px;
+            background: linear-gradient(135deg, #F59E0B, #EA580C);
+            color: #0F172A;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.85rem;
+            box-shadow: 0 14px 32px rgba(245, 158, 11, 0.35);
+            margin-bottom: 14px;
+        }
+
+        /* Stepper Pills (1 Votre rôle — 2 Votre service) */
+        .welcome-stepper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin: 18px 0 8px;
+        }
+
+        .step-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 7px 16px 7px 9px;
+            border-radius: 999px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: rgba(255, 255, 255, 0.08);
+            color: rgba(255, 255, 255, 0.62);
+            transition: all 0.25s ease;
+        }
+
+        .step-pill .step-num {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.78rem;
+            font-weight: 800;
+            background: rgba(255, 255, 255, 0.14);
+            color: rgba(255, 255, 255, 0.85);
+            transition: all 0.25s ease;
+        }
+
+        .step-pill.active {
+            background: linear-gradient(135deg, #F59E0B, #EA580C);
+            border-color: rgba(253, 230, 138, 0.45);
+            color: #FFFFFF;
+            box-shadow: 0 6px 22px rgba(245, 158, 11, 0.38);
+        }
+
+        .step-pill.active .step-num {
+            background: #0F172A;
+            color: #FFFFFF;
+        }
+
+        .step-pill.done {
+            background: rgba(16, 185, 129, 0.18);
+            border-color: rgba(16, 185, 129, 0.55);
+            color: #A7F3D0;
+            cursor: pointer;
+        }
+
+        .step-pill.done .step-num {
+            background: #10B981;
+            color: #064E3B;
+        }
+
+        .step-line {
+            width: 30px;
+            height: 1.5px;
+            background: rgba(255, 255, 255, 0.22);
+        }
+
+        .welcome-back-btn {
+            background: transparent;
+            border: none;
+            color: rgba(248, 250, 252, 0.78);
+            font-size: 0.88rem;
+            font-weight: 600;
+            padding: 4px 2px;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            cursor: pointer;
+            transition: color 0.18s ease, transform 0.18s ease;
+        }
+
+        .welcome-back-btn:hover {
+            color: #FFFFFF;
+            transform: translateX(-2px);
+        }
+
+        @keyframes overlayPop {
+            from {
+                opacity: 0;
+                transform: translateY(16px) scale(0.97);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .choice-service-btn {
+            border-radius: 22px;
+            padding: 18px 20px;
+            text-align: left;
+            border: 1.5px solid rgba(255, 255, 255, 0.22);
+            transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            cursor: pointer;
+        }
+
+        .choice-service-btn:hover,
+        .choice-service-btn:active {
+            transform: translateY(-2px) scale(0.99);
+        }
+
+        /* Boutons Étape 1 : Passager / Chauffeur */
+        .choice-passenger-btn {
+            background: linear-gradient(135deg, #D8EEFC, #CBE7FA);
+            border-color: #BAE6FD;
+            color: #0C4A6E;
+            box-shadow: 0 14px 28px rgba(0, 0, 0, 0.28);
+        }
+
+        .choice-driver-btn {
+            background: linear-gradient(135deg, #FDEBD7, #FBE0C3);
+            border-color: #FED7AA;
+            color: #7C2D12;
+            box-shadow: 0 14px 28px rgba(0, 0, 0, 0.28);
+        }
+
+        /* Boutons Étape 2 : Ma Moto / Mon Taxi */
+        .choice-moto-btn {
+            background: linear-gradient(135deg, #FDEBD7, #FBE0C3);
+            border-color: #FDBA74;
+            color: #7C2D12;
+            box-shadow: 0 14px 28px rgba(0, 0, 0, 0.28);
+        }
+
+        .choice-taxi-btn {
+            background: linear-gradient(135deg, #FEF3C7, #FDE68A);
+            border-color: #FBBF24;
+            color: #78350F;
+            box-shadow: 0 14px 28px rgba(0, 0, 0, 0.28);
+        }
+
+        .choice-icon-circle {
+            width: 56px;
+            height: 56px;
+            border-radius: 17px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.45rem;
+            flex-shrink: 0;
+        }
+
+        /* Top Glass-Ochre App Bar */
+        .navbar-custom {
+            background: linear-gradient(125deg, var(--ochre-deep) 0%, var(--ochre-primary) 58%, #D97706 135%);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            box-shadow: 0 8px 28px rgba(124, 45, 18, 0.24);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+            padding-top: 10px;
+            padding-bottom: 10px;
+        }
+
+        .navbar-brand {
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: #FFFFFF !important;
+            line-height: 1.1;
+        }
+
+        .moto-badge-icon {
+            background: linear-gradient(145deg, #FDE68A, var(--saffron-gold));
+            color: var(--midnight-slate);
+            width: 38px;
+            height: 38px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            margin-right: 10px;
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
+            font-size: 1.05rem;
+        }
+
+        .nav-icon-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px !important;
+            display: inline-flex !important;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.14) !important;
+            border: 1px solid rgba(255, 255, 255, 0.22) !important;
+            color: #FFFFFF !important;
+            transition: transform 0.18s ease, background-color 0.18s ease;
+        }
+
+        .nav-icon-btn:active {
+            transform: scale(0.92);
+            background: rgba(255, 255, 255, 0.25) !important;
+        }
+
+        /* Offcanvas Drawer */
+        .offcanvas {
+            border-top-left-radius: 24px !important;
+            border-bottom-left-radius: 24px !important;
+            border: none !important;
+            box-shadow: -12px 0 40px rgba(15, 23, 42, 0.22);
+        }
+
+        .menu-nav-btn {
+            border-radius: 16px !important;
+            border: 1px solid var(--border-subtle) !important;
+            padding: 14px 16px !important;
+            font-weight: 600;
+            color: var(--text-main);
+            background: #FFFFFF;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+        }
+
+        .menu-nav-btn:hover,
+        .menu-nav-btn:active {
+            background: #FFF7ED !important;
+            border-color: #FDBA74 !important;
+            transform: translateX(3px);
+        }
+
+        .menu-icon-box {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            font-size: 0.95rem;
+        }
+
+        /* Hero / Filter Box */
+        .filter-card {
+            background: var(--surface-card);
+            border-radius: 22px;
+            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+            border: 1px solid rgba(226, 232, 240, 0.9);
+            position: relative;
+            overflow: visible;
+        }
+
+        .filter-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 18px;
+            right: 18px;
+            height: 3px;
+            border-radius: 0 0 8px 8px;
+            background: linear-gradient(90deg, var(--ochre-primary), var(--saffron-gold));
+        }
+
+        .form-control,
+        .form-select {
+            border-radius: 13px;
+            border-color: #CBD5E1;
+            padding: 10px 13px;
+            font-size: 0.92rem;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: var(--ochre-primary);
+            box-shadow: 0 0 0 3.5px var(--ochre-glow);
+        }
+
+        .input-group-text {
+            border-radius: 13px;
+            border-color: #CBD5E1;
+        }
+
+        .input-group > .form-control:not(:first-child) {
+            border-top-left-radius: 0;
+            border-bottom-left-radius: 0;
+        }
+
+        .input-group > .input-group-text:first-child {
+            border-top-right-radius: 0;
+            border-bottom-right-radius: 0;
+        }
+
+        .input-group > .form-control:not(:last-child) {
+            border-top-right-radius: 0;
+            border-bottom-right-radius: 0;
+        }
+
+        .input-group > .btn:last-child {
+            border-top-left-radius: 0;
+            border-bottom-left-radius: 0;
+            border-top-right-radius: 13px;
+            border-bottom-right-radius: 13px;
+        }
+
+        .form-check-input:checked {
+            background-color: var(--emerald-live);
+            border-color: var(--emerald-live);
+        }
+
+        /* Autocomplete Dropdown Personnalisé */
+        .autocomplete-wrapper {
+            position: relative;
+        }
+
+        .autocomplete-items {
+            position: absolute;
+            border: 1px solid #CBD5E1;
+            border-top: 2px solid var(--saffron-gold);
+            z-index: 1080;
+            top: calc(100% + 4px);
+            left: 0;
+            right: 0;
+            max-height: 225px;
+            overflow-y: auto;
+            background-color: #FFFFFF;
+            border-radius: 16px;
+            box-shadow: 0 16px 36px rgba(15, 23, 42, 0.18);
+            padding: 6px;
+        }
+
+        .autocomplete-item {
+            padding: 10px 12px;
+            cursor: pointer;
+            border-radius: 11px;
+            font-size: 0.89rem;
+            display: flex;
+            align-items: center;
+            transition: background-color 0.14s ease, transform 0.14s ease;
+        }
+
+        .autocomplete-item:hover,
+        .autocomplete-item:active {
+            background-color: #FFF7ED;
+            color: var(--ochre-deep);
+        }
+
+        .autocomplete-custom-hint {
+            background-color: #F0F9FF;
+            color: #0369A1;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        /* Driver Card */
+        .driver-card {
+            background: var(--surface-card);
+            border-radius: 22px;
+            border: 1px solid rgba(226, 232, 240, 0.88);
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .driver-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 30px rgba(15, 23, 42, 0.09);
+        }
+
+        .driver-card:active {
+            transform: scale(0.985);
+        }
+
+        .status-strip {
+            width: 7px;
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 0;
+        }
+
+        .status-disponible {
+            background: linear-gradient(180deg, #10B981, #059669);
+        }
+
+        .status-occupe {
+            background: linear-gradient(180deg, #FBBF24, #D97706);
+        }
+
+        .status-absent {
+            background: linear-gradient(180deg, #F87171, #DC2626);
+        }
+
+        .moto-number-plate {
+            background: linear-gradient(135deg, #FEF3C7, #FDE68A);
+            border: 1.5px solid #D97706;
+            color: #78350F;
+            font-weight: 800;
+            padding: 4px 11px;
+            border-radius: 10px;
+            font-size: 0.84rem;
+            letter-spacing: 0.02em;
+            display: inline-flex;
+            align-items: center;
+            box-shadow: 0 2px 6px rgba(217, 119, 6, 0.15);
+        }
+
+        .taxi-badge-num {
+            background: linear-gradient(135deg, #0F172A, #334155);
+            border: 1.5px solid #F59E0B;
+            color: #FDE68A;
+            font-weight: 800;
+            padding: 4px 11px;
+            border-radius: 10px;
+            font-size: 0.84rem;
+            letter-spacing: 0.02em;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .location-pill {
+            background: linear-gradient(135deg, #F8FAFC, #F1F5F9);
+            border: 1px solid #E2E8F0;
+            border-radius: 14px;
+            padding: 10px 12px;
+        }
+
+        .btn-whatsapp {
+            background: linear-gradient(135deg, #25D366, #16A34A);
+            color: #FFFFFF;
+            border: none;
+            font-weight: 700;
+            box-shadow: 0 6px 16px rgba(22, 163, 74, 0.25);
+            transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+        }
+
+        .btn-whatsapp:hover,
+        .btn-whatsapp:focus {
+            background: linear-gradient(135deg, #22C55E, #15803D);
+            color: #FFFFFF;
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(22, 163, 74, 0.34);
+        }
+
+        .btn-whatsapp:active {
+            transform: scale(0.97);
+        }
+
+        .btn-call {
+            background: linear-gradient(135deg, #0EA5E9, #0369A1);
+            color: #FFFFFF;
+            border: none;
+            font-weight: 700;
+            box-shadow: 0 6px 16px rgba(3, 105, 161, 0.22);
+            transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+        }
+
+        .btn-call:hover,
+        .btn-call:focus {
+            background: linear-gradient(135deg, #0284C7, #075985);
+            color: #FFFFFF;
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(3, 105, 161, 0.3);
+        }
+
+        .btn-call:active {
+            transform: scale(0.97);
+        }
+
+        /* Elevated Cards for Driver, Reclamation & Admin */
+        .app-surface-card {
+            background: var(--surface-card);
+            border-radius: 22px;
+            border: 1px solid rgba(226, 232, 240, 0.9);
+            box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+        }
+
+        .request-card {
+            background: #FFFFFF;
+            border-radius: 18px;
+            border: 1px solid #E2E8F0;
+            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
+            padding: 14px 16px;
+        }
+
+        .nav-pills .nav-link {
+            border-radius: 11px;
+            color: var(--text-muted);
+            transition: all 0.18s ease;
+        }
+
+        .nav-pills .nav-link.active {
+            background: linear-gradient(135deg, var(--ochre-primary), #D97706);
+            color: #FFFFFF;
+            box-shadow: 0 4px 12px rgba(194, 65, 12, 0.25);
+        }
+
+        /* Modal Footer Fixe lors du scroll */
+        .modal-dialog-scrollable .modal-content {
+            max-height: 88vh;
+        }
+
+        .modal-fixed-footer {
+            background-color: #FFFFFF;
+            border-top: 1px solid #E2E8F0;
+            padding: 12px 16px;
+            flex-shrink: 0;
+        }
+
+        /* Fixed Docked Footer */
+        .fixed-footer {
+            position: fixed;
+            bottom: 10px;
+            left: 12px;
+            right: 12px;
+            max-width: 580px;
+            margin: 0 auto;
+            background: rgba(15, 23, 42, 0.94);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            color: #F8FAFC;
+            text-align: center;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            z-index: 1030;
+            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.28);
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .footer-mail-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 34px;
+            height: 34px;
+            border-radius: 12px;
+            border: 1px solid rgba(245, 158, 11, 0.55);
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(194, 65, 12, 0.22));
+            color: #FDE68A;
+            font-size: 0.9rem;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: transform 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+        }
+
+        .footer-mail-btn:hover,
+        .footer-mail-btn:active {
+            transform: scale(1.06);
+            background: var(--saffron-gold);
+            color: var(--midnight-slate);
+        }
+
+        /* Contact Modal Actions */
+        .contact-action-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 13px 15px;
+            border-radius: 15px;
+            text-decoration: none;
+            font-weight: 700;
+            transition: transform 0.15s ease, opacity 0.15s ease;
+        }
+
+        .contact-action-card:hover,
+        .contact-action-card:active {
+            transform: translateY(-1px) scale(0.99);
+            opacity: 0.96;
+        }
+
+        .contact-action-call {
+            background: #E0F2FE;
+            color: #0369A1;
+            border: 1px solid #BAE6FD;
+        }
+
+        .contact-action-sms {
+            background: #FEF3C7;
+            color: #92400E;
+            border: 1px solid #FDE68A;
+        }
+
+        .contact-action-whatsapp {
+            background: #DCFCE7;
+            color: #166534;
+            border: 1px solid #BBF7D0;
+        }
+
+        /* View Switching */
+        .view-section {
+            display: none;
+            animation: viewEnter 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .view-section.active {
+            display: block;
+        }
+
+        @keyframes viewEnter {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Status Selector Buttons */
+        .status-btn-group .btn {
+            border-radius: 15px;
+            font-weight: 700;
+            padding: 12px 8px;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .status-btn-group .btn:active {
+            transform: scale(0.96);
+        }
+
+        .pulse-dot {
+            height: 9px;
+            width: 9px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 6px;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.95); opacity: 0.95; }
+            50% { transform: scale(1.25); opacity: 0.55; }
+            100% { transform: scale(0.95); opacity: 0.95; }
+        }
+
+        /* Indicateur global de chargement (uniquement si aucun modal bloquant n'est actif) */
+        .app-loading-banner {
+            position: fixed;
+            top: 66px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 2000;
+            background: rgba(15, 23, 42, 0.94);
+            color: #FEF3C7;
+            border: 1px solid rgba(245, 158, 11, 0.55);
+            padding: 7px 16px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.25);
+            display: none;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .app-loading-banner.show {
+            display: inline-flex;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ====================================================== -->
+    <!-- PAGE OVERLAY DE BIENVENUE KECH MOVE (2 ÉTAPES)          -->
+    <!-- ====================================================== -->
+    <div id="welcome-overlay" class="welcome-overlay" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+        <div class="welcome-direct-content">
+            <!-- En-tête commun -->
+            <div class="text-center">
+                <div class="welcome-brand-logo">
+                    <i class="fa-solid fa-route"></i>
+                </div>
+                <div>
+                    <span class="badge rounded-pill px-3 py-2 mb-2 fw-bold" style="background: rgba(254, 243, 199, 0.12); color: #FDE68A; border: 1px solid rgba(253, 230, 138, 0.32);">
+                        <i class="fa-solid fa-sun me-1 text-warning"></i>Transport à Marrakech 24H/24
+                    </span>
+                </div>
+                <h1 id="welcome-title" class="fw-extrabold mb-1 text-white" style="font-size: 2.15rem; letter-spacing: -0.02em;">Kech Move</h1>
+                <p id="welcome-subtitle-role" class="fw-semibold text-warning mb-2 fs-5">Bienvenue !</p>
+                <p id="welcome-desc-text" class="small mb-0" style="color: rgba(248, 250, 252, 0.85);">
+                    Dites-nous qui vous êtes pour personnaliser votre expérience.
+                </p>
+
+                <!-- Indicateur des 2 étapes -->
+                <div class="welcome-stepper">
+                    <div id="step-pill-1" class="step-pill active" onclick="goToWelcomeStep(1)">
+                        <span class="step-num">1</span>
+                        <span>Votre rôle</span>
+                    </div>
+                    <div class="step-line"></div>
+                    <div id="step-pill-2" class="step-pill">
+                        <span class="step-num">2</span>
+                        <span>Votre service</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ÉTAPE 1 : CHOIX DU RÔLE (PASSAGER / CHAUFFEUR) -->
+            <div id="welcome-step-1" class="d-flex flex-column gap-3 my-4">
+                <button type="button" class="choice-service-btn choice-passenger-btn" onclick="selectUserRole('passenger')">
+                    <div class="d-flex align-items-center gap-3">
+                        <span class="choice-icon-circle" style="background: #0284C7; color: #FFFFFF;">
+                            <i class="fa-solid fa-user"></i>
+                        </span>
+                        <div>
+                            <div class="fw-bold fs-5">Je suis un Passager</div>
+                            <div class="small opacity-75">Je cherche un chauffeur pour me déplacer</div>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-chevron-right fs-5"></i>
+                </button>
+
+                <button type="button" class="choice-service-btn choice-driver-btn" onclick="selectUserRole('driver')">
+                    <div class="d-flex align-items-center gap-3">
+                        <span class="choice-icon-circle" style="background: #EA580C; color: #FFFFFF;">
+                            <i class="fa-solid fa-id-badge"></i>
+                        </span>
+                        <div>
+                            <div class="fw-bold fs-5">Je suis un Chauffeur</div>
+                            <div class="small opacity-75">Je propose mes services et reçois des demandes</div>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-chevron-right fs-5"></i>
+                </button>
+            </div>
+
+            <!-- ÉTAPE 2 : CHOIX DU SERVICE (MA MOTO / MON TAXI) -->
+            <div id="welcome-step-2" class="d-none flex-column gap-3 my-3">
+                <div>
+                    <button type="button" class="welcome-back-btn" onclick="goToWelcomeStep(1)">
+                        <i class="fa-solid fa-arrow-left"></i>
+                        <span>Retour</span>
+                    </button>
+                </div>
+
+                <button type="button" class="choice-service-btn choice-moto-btn" onclick="selectServiceMode('moto')">
+                    <div class="d-flex align-items-center gap-3">
+                        <span class="choice-icon-circle" style="background: #EA580C; color: #FFFFFF;">
+                            <i class="fa-solid fa-motorcycle"></i>
+                        </span>
+                        <div>
+                            <div class="fw-bold fs-5">Ma Moto</div>
+                            <div class="small opacity-75">Rapide en ville • Matricule moto</div>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-chevron-right fs-5"></i>
+                </button>
+
+                <button type="button" class="choice-service-btn choice-taxi-btn" onclick="selectServiceMode('taxi')">
+                    <div class="d-flex align-items-center gap-3">
+                        <span class="choice-icon-circle" style="background: #F59E0B; color: #0F172A;">
+                            <i class="fa-solid fa-taxi"></i>
+                        </span>
+                        <div>
+                            <div class="fw-bold fs-5">Mon Taxi</div>
+                            <div class="small opacity-75">Confortable • Avec Numéro de Taxi</div>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-chevron-right fs-5"></i>
+                </button>
+            </div>
+
+            <div class="text-center pt-2">
+                <small style="color: rgba(248, 250, 252, 0.78);">Créé par : <strong class="text-white">M.Seddik ELidrissi</strong></small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Indicateur discret en haut pendant les opérations en arrière-plan -->
+    <div id="global-loading-banner" class="app-loading-banner" role="status" aria-live="polite">
+        <span class="spinner-border spinner-border-sm text-warning" aria-hidden="true"></span>
+        <span id="global-loading-text">En cours de chargement...</span>
+    </div>
+
+    <!-- Top Navigation Bar -->
+    <nav class="navbar navbar-dark navbar-custom fixed-top">
+        <div class="container-fluid px-3" style="max-width: 620px;">
+            <a class="navbar-brand d-flex align-items-center" href="#" onclick="switchView('client-view')">
+                <span class="moto-badge-icon"><i class="fa-solid fa-motorcycle" id="brand-service-icon"></i></span>
+                <span>
+                    <span id="brand-service-title">Ma Moto</span>
+                    <small class="d-block fw-semibold" style="font-size: 0.7rem; color: #FDE68A; letter-spacing: 0.04em;">MARRAKECH</small>
+                </span>
+            </a>
+            <div class="d-flex align-items-center gap-2">
+                <button class="btn nav-icon-btn" type="button" onclick="openWelcomeOverlay()" title="Accueil Kech Move (Rôle & Service)">
+                    <i class="fa-solid fa-repeat"></i>
+                </button>
+                <button class="btn nav-icon-btn" type="button" onclick="refreshFromCloud(true)" title="Actualiser">
+                    <i class="fa-solid fa-rotate-right" id="refresh-icon"></i>
+                </button>
+                <button class="btn nav-icon-btn" type="button" data-bs-toggle="offcanvas" data-bs-target="#mainMenu" aria-label="Menu">
+                    <i class="fa-solid fa-bars-staggered"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Offcanvas Side Menu -->
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="mainMenu">
+        <div class="offcanvas-header text-white py-3" style="background: linear-gradient(135deg, var(--ochre-deep), var(--ochre-primary));">
+            <h5 class="offcanvas-title fw-bold d-flex align-items-center">
+                <span class="moto-badge-icon" style="width: 32px; height: 32px; font-size: 0.9rem;"><i class="fa-solid fa-motorcycle" id="menu-service-icon"></i></span>
+                <span id="menu-service-title">Menu Ma Moto</span>
+            </h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+        </div>
+        <div class="offcanvas-body d-flex flex-column justify-content-between p-3">
+            <div class="list-group list-group-flush gap-2">
+                <button class="list-group-item list-group-item-action menu-nav-btn" onclick="navTo('client-view')">
+                    <span class="menu-icon-box bg-danger-subtle text-danger"><i class="fa-solid fa-magnifying-glass-location"></i></span>
+                    <span id="menu-find-label">Trouver une Moto (Client)</span>
+                </button>
+                <button class="list-group-item list-group-item-action menu-nav-btn" onclick="navTo('driver-view')">
+                    <span class="menu-icon-box bg-warning-subtle text-warning-emphasis"><i class="fa-solid fa-id-card"></i></span>
+                    <span id="menu-driver-label">Espace Chauffeur Moto</span>
+                </button>
+                <button class="list-group-item list-group-item-action menu-nav-btn" onclick="navTo('reclamation-view')">
+                    <span class="menu-icon-box bg-info-subtle text-info-emphasis"><i class="fa-solid fa-triangle-exclamation"></i></span>
+                    <span>Déposer une Réclamation</span>
+                </button>
+                <button class="list-group-item list-group-item-action menu-nav-btn" onclick="closeOffcanvasAndOpenOverlay()">
+                    <span class="menu-icon-box bg-warning-subtle text-dark"><i class="fa-solid fa-repeat"></i></span>
+                    <span>Accueil Kech Move</span>
+                </button>
+                <hr class="my-2">
+                <button class="list-group-item list-group-item-action menu-nav-btn" style="background: #F8FAFC !important;" onclick="promptAdminLogin()">
+                    <span class="menu-icon-box bg-dark text-warning"><i class="fa-solid fa-shield-halved"></i></span>
+                    <span>Panneau Administration</span>
+                </button>
+            </div>
+            <div class="text-center rounded-4 p-3 mt-4" style="background: #FFF7ED; border: 1px solid #FFEDD5;">
+                <div class="small fw-semibold text-dark">
+                    <i class="fa-solid fa-location-dot text-danger me-1"></i><span id="menu-footer-service">Service Moto 24h/24 à Marrakech</span>
+                </div>
+                <small class="text-muted">Demandes directes & réponse WhatsApp</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container px-3 py-2" style="max-width: 600px;">
+
+        <!-- ========================================== -->
+        <!-- 1. VUE CLIENT (ACCUEIL & RECHERCHE)        -->
+        <!-- ========================================== -->
+        <section id="client-view" class="view-section active">
+            <!-- Filtre Quartier avec Autocomplétion -->
+            <div class="filter-card p-3 p-sm-4 mb-3">
+                <div class="d-flex justify-content-between align-items-center mb-2 gap-2">
+                    <h6 class="fw-bold mb-0 text-dark d-flex align-items-center">
+                        <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-danger-subtle text-danger me-2" style="width: 28px; height: 28px;">
+                            <i class="fa-solid fa-location-crosshairs small"></i>
+                        </span>
+                        <span>Où êtes-vous à Marrakech ?</span>
+                    </h6>
+                    <span class="badge rounded-pill bg-success-subtle text-success border border-success-subtle px-3 py-2 fw-semibold" id="online-count-badge">0 disponible(s)</span>
+                </div>
+
+                <div class="autocomplete-wrapper mb-2 mt-3">
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border-end-0 text-muted"><i class="fa-solid fa-search"></i></span>
+                        <input type="text" id="client-quartier-filter" class="form-control border-start-0 ps-0 quartier-autocomplete" autocomplete="off" placeholder="Tapez un quartier, hôtel, gare..." oninput="renderClientDrivers()">
+                        <button class="btn btn-outline-secondary px-3" type="button" onclick="clearClientFilter()" title="Afficher tout">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-check form-switch mt-3 mb-0 d-flex align-items-center gap-2">
+                    <input class="form-check-input ms-0 mt-0" type="checkbox" id="only-available-toggle" checked onchange="renderClientDrivers()" style="width: 2.4em; height: 1.25em;">
+                    <label class="form-check-label small fw-semibold text-secondary" for="only-available-toggle" id="only-available-label">
+                        Afficher uniquement les motos disponibles
+                    </label>
+                </div>
+            </div>
+
+            <!-- Liste des chauffeurs connectés -->
+            <div id="drivers-list-container" class="d-flex flex-column gap-3">
+                <!-- Généré dynamiquement en JS -->
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 2. VUE CHAUFFEUR (CONNEXION / INSCRIPTION / PANEL) -->
+        <!-- ========================================== -->
+        <section id="driver-view" class="view-section">
+
+            <!-- Formulaire Connexion / Inscription -->
+            <div id="driver-auth-box" class="app-surface-card p-3 p-sm-4">
+                <div class="text-center mb-3">
+                    <span class="badge rounded-pill px-3 py-2 mb-2" style="background: var(--saffron-light); color: #92400E;">
+                        <i class="fa-solid fa-motorcycle me-1" id="auth-badge-icon"></i><span id="auth-badge-text">Espace Professionnel Moto</span>
+                    </span>
+                    <h5 class="fw-bold mb-1" id="auth-portal-title">Portail Chauffeur Moto Marrakech</h5>
+                    <small class="text-muted">Recevez les demandes clients et répondez sur WhatsApp</small>
+                </div>
+
+                <ul class="nav nav-pills nav-fill mb-3 p-1 rounded-3" style="background: #F1F5F9;" id="driverAuthTabs">
+                    <li class="nav-item">
+                        <button class="nav-link active fw-semibold" id="tab-login-btn" onclick="toggleDriverAuthTab('login')">Connexion</button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link fw-semibold" id="tab-register-btn" onclick="toggleDriverAuthTab('register')">Inscription</button>
+                    </li>
+                </ul>
+
+                <!-- Connexion Chauffeur -->
+                <form id="driver-login-form" onsubmit="handleDriverLogin(event)">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Numéro de téléphone</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i class="fa-solid fa-phone text-muted"></i></span>
+                            <input type="tel" id="login-phone" class="form-control" placeholder="Ex: 0661102030" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Mot de passe</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i class="fa-solid fa-lock text-muted"></i></span>
+                            <input type="password" id="login-password" class="form-control" placeholder="Votre mot de passe" required>
+                        </div>
+                    </div>
+                    <button type="submit" id="driver-login-submit-btn" class="btn btn-warning w-100 fw-bold py-2.5 rounded-3 text-dark shadow-sm" style="padding-top: 11px; padding-bottom: 11px;">
+                        <i class="fa-solid fa-right-to-bracket me-2"></i><span id="driver-login-btn-label">Se connecter & Activer ma Moto</span>
+                    </button>
+                </form>
+
+                <!-- Inscription Chauffeur -->
+                <form id="driver-register-form" style="display: none;" onsubmit="handleDriverRegister(event)">
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Nom complet du chauffeur</label>
+                        <input type="text" id="reg-name" class="form-control" dir="auto" placeholder="Ex: Youssef Alami / يوسف العلمي" required>
+                    </div>
+                    <div class="mb-2" id="reg-taxi-number-group" style="display: none;">
+                        <label class="form-label small fw-semibold">Numéro de Taxi</label>
+                        <input type="text" id="reg-taxi-number" class="form-control fw-bold" dir="auto" placeholder="Ex: 124 ou T-045">
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold" id="reg-plate-label">Matricule de la moto (lettres, chiffres, FR ou AR)</label>
+                        <input type="text" id="reg-plate" class="form-control fw-bold" dir="auto" placeholder="Ex: 12345 أ 40 ou 4582-B-40" required>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Numéro de téléphone</label>
+                        <input type="tel" id="reg-phone" class="form-control" placeholder="Ex: 0661234567" required>
+                    </div>
+                    <div class="mb-2 autocomplete-wrapper">
+                        <label class="form-label small fw-semibold">Quartier actuel</label>
+                        <input type="text" id="reg-quartier" class="form-control quartier-autocomplete" autocomplete="off" placeholder="Choisir ou saisir un lieu..." required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Choisir un mot de passe</label>
+                        <input type="password" id="reg-password" class="form-control" placeholder="Minimum 4 caractères" minlength="4" required>
+                    </div>
+                    <button type="submit" id="driver-reg-submit-btn" class="btn btn-success w-100 fw-bold py-2 rounded-3 shadow-sm" style="padding-top: 11px; padding-bottom: 11px;">
+                        <i class="fa-solid fa-user-plus me-2"></i><span id="driver-reg-btn-label">Créer mon compte Chauffeur Moto</span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Panel Chauffeur Connecté -->
+            <div id="driver-dashboard-box" style="display: none;">
+                <div class="app-surface-card p-3 p-sm-4 mb-3">
+                    <div class="d-flex justify-content-between align-items-start mb-3 gap-2">
+                        <div>
+                            <span class="badge rounded-pill bg-success mb-2 px-3 py-1.5"><span class="pulse-dot bg-white"></span>En ligne sur l'application</span>
+                            <h5 class="fw-bold mb-1" id="dash-driver-name" dir="auto">Chauffeur</h5>
+                            <div class="d-flex flex-wrap align-items-center gap-2 mt-1">
+                                <span class="taxi-badge-num moto-plate-text" id="dash-taxi-num-badge" style="display: none;" dir="auto"><i class="fa-solid fa-taxi me-1"></i>N° Taxi : ---</span>
+                                <span class="moto-number-plate moto-plate-text" id="dash-moto-plate" dir="auto">Matricule : ---</span>
+                                <span class="badge bg-light text-dark border fw-semibold" id="dash-driver-phone">0600000000</span>
+                            </div>
+                        </div>
+                        <button class="btn btn-outline-danger btn-sm rounded-3 px-3 py-2 fw-semibold" onclick="handleDriverLogout()">
+                            <i class="fa-solid fa-power-off me-1"></i>Déconnexion
+                        </button>
+                    </div>
+
+                    <hr class="my-3">
+
+                    <!-- Choix du Statut -->
+                    <label class="form-label small fw-bold text-uppercase text-muted mb-2">1. Mon Statut Actuel</label>
+                    <div class="row g-2 status-btn-group mb-3">
+                        <div class="col-4">
+                            <button type="button" id="btn-status-disponible" class="btn btn-outline-success w-100" onclick="updateDriverStatus('disponible')">
+                                <i class="fa-solid fa-circle-check d-block fs-5 mb-1"></i>Disponible
+                            </button>
+                        </div>
+                        <div class="col-4">
+                            <button type="button" id="btn-status-occupe" class="btn btn-outline-warning w-100" onclick="updateDriverStatus('occupe')">
+                                <i class="fa-solid fa-user-clock d-block fs-5 mb-1"></i>Occupé
+                            </button>
+                        </div>
+                        <div class="col-4">
+                            <button type="button" id="btn-status-absent" class="btn btn-outline-danger w-100" onclick="updateDriverStatus('absent')">
+                                <i class="fa-solid fa-ban d-block fs-5 mb-1"></i>Absent
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Numéro de Taxi (Visible en mode Mon Taxi) -->
+                    <div id="dash-taxi-number-section" style="display: none;">
+                        <label class="form-label small fw-bold text-uppercase text-muted">2A. Mon Numéro de Taxi</label>
+                        <div class="input-group mb-3">
+                            <span class="input-group-text bg-dark text-warning fw-bold"><i class="fa-solid fa-taxi"></i></span>
+                            <input type="text" id="dash-taxi-number-input" class="form-control fw-bold" dir="auto" placeholder="Ex: 124 ou 045">
+                            <button class="btn btn-dark text-warning fw-bold px-3" type="button" onclick="updateDriverTaxiNumber()">
+                                Changer N° Taxi
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Matricule Véhicule Actuel (Modifiable - Lettres, Chiffres, FR ou AR) -->
+                    <label class="form-label small fw-bold text-uppercase text-muted" id="dash-plate-section-label">2. Mon Matricule Moto (Chiffres / Lettres FR ou AR)</label>
+                    <div class="input-group mb-3">
+                        <span class="input-group-text bg-warning-subtle text-dark fw-bold"><i class="fa-solid fa-id-card" id="dash-plate-icon"></i></span>
+                        <input type="text" id="dash-plate-input" class="form-control fw-bold" dir="auto" placeholder="Ex: 12345 أ 40 ou 4582-A-40">
+                        <button class="btn btn-warning text-dark fw-bold px-3" type="button" onclick="updateDriverMotoPlate()">
+                            Changer Matricule
+                        </button>
+                    </div>
+
+                    <!-- Choix du Quartier -->
+                    <label class="form-label small fw-bold text-uppercase text-muted">3. Ma Position / Quartier à Marrakech</label>
+                    <div class="autocomplete-wrapper mb-2">
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i class="fa-solid fa-location-dot text-danger"></i></span>
+                            <input type="text" id="dash-quartier-input" class="form-control fw-semibold quartier-autocomplete" autocomplete="off" placeholder="Sélectionnez ou tapez un lieu...">
+                            <button class="btn btn-primary fw-bold px-3" type="button" onclick="updateDriverQuartier()">
+                                Mettre à jour
+                            </button>
+                        </div>
+                    </div>
+                    <small class="text-muted d-block mt-2"><i class="fa-solid fa-circle-info me-1 text-warning"></i>Actualisez votre numéro, matricule ou quartier dès que vous changez de véhicule ou de zone.</small>
+                </div>
+
+                <!-- Demandes reçues directement dans l'Espace Chauffeur -->
+                <div class="app-surface-card p-3 p-sm-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3 gap-2">
+                        <h6 class="fw-bold mb-0 text-dark">
+                            <i class="fa-solid fa-bell text-warning me-2"></i>Demandes Clients Reçues
+                        </h6>
+                        <div class="d-flex align-items-center gap-2">
+                            <button type="button" class="btn btn-sm btn-outline-warning text-dark rounded-pill px-2.5 py-1 fw-semibold" onclick="playNewRequestSound()" title="Tester le son d'alerte">
+                                <i class="fa-solid fa-volume-high"></i>
+                            </button>
+                            <span class="badge rounded-pill bg-primary" id="driver-pending-badge">0 en attente</span>
+                        </div>
+                    </div>
+                    <div id="driver-requests-list" class="d-flex flex-column gap-3">
+                        <!-- Généré dynamiquement en JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 3. VUE RÉCLAMATION CLIENT                  -->
+        <!-- ========================================== -->
+        <section id="reclamation-view" class="view-section">
+            <div class="app-surface-card p-3 p-sm-4">
+                <div class="d-flex align-items-center mb-3">
+                    <div class="bg-warning-subtle text-warning-emphasis p-3 rounded-4 me-3 d-flex align-items-center justify-content-center" style="width: 52px; height: 52px;">
+                        <i class="fa-solid fa-headset fs-4"></i>
+                    </div>
+                    <div>
+                        <h5 class="fw-bold mb-0">Réclamation Client</h5>
+                        <small class="text-muted">Signalez un problème ou un objet oublié</small>
+                    </div>
+                </div>
+
+                <form id="reclamation-form" onsubmit="submitReclamation(event)">
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Votre Nom complet</label>
+                        <input type="text" id="rec-client-name" class="form-control" dir="auto" placeholder="Ex: Sara Bennani" required>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Votre Numéro de Téléphone</label>
+                        <input type="tel" id="rec-client-phone" class="form-control" placeholder="Ex: 0661000000" required>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold" id="rec-vehicle-label">Numéro de Taxi, Matricule ou Nom du Chauffeur concerné</label>
+                        <input type="text" id="rec-moto-info" class="form-control" dir="auto" placeholder="Ex: Taxi N° 124 / Matricule 12345 أ 40" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Détails de la réclamation</label>
+                        <textarea id="rec-message" class="form-control" rows="4" dir="auto" placeholder="Décrivez votre réclamation clairement..." required></textarea>
+                    </div>
+                    <button type="submit" id="rec-submit-btn" class="btn btn-danger w-100 fw-bold rounded-3 shadow-sm" style="padding-top: 11px; padding-bottom: 11px;">
+                        <i class="fa-solid fa-paper-plane me-2"></i>Envoyer la réclamation à l'administration
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 4. VUE PANNEAU ADMIN ("Seddik")            -->
+        <!-- ========================================== -->
+        <section id="admin-view" class="view-section">
+            <div class="d-flex justify-content-between align-items-center mb-3 text-white p-3 p-sm-4 rounded-4 shadow" style="background: linear-gradient(135deg, var(--midnight-slate), var(--midnight-card));">
+                <div>
+                    <h5 class="fw-bold mb-0"><i class="fa-solid fa-shield-halved text-warning me-2"></i>Administration (<span id="admin-mode-label">Ma Moto</span>)</h5>
+                    <small class="text-light opacity-75">Contrôle total Marrakech</small>
+                </div>
+                <button class="btn btn-sm btn-outline-light rounded-3 px-3" onclick="switchView('client-view')">Quitter</button>
+            </div>
+
+            <!-- Onglets Admin -->
+            <ul class="nav nav-tabs nav-fill mb-3 fw-semibold" id="adminTabs">
+                <li class="nav-item">
+                    <button class="nav-link active rounded-top-3" id="admin-tab-drivers" onclick="switchAdminTab('drivers')">
+                        <i class="fa-solid fa-users me-1"></i>Chauffeurs (<span id="admin-drivers-count">0</span>)
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link rounded-top-3" id="admin-tab-reclamations" onclick="switchAdminTab('reclamations')">
+                        <i class="fa-solid fa-envelope-open-text me-1"></i>Réclamations (<span id="admin-rec-count">0</span>)
+                    </button>
+                </li>
+            </ul>
+
+            <!-- Liste Gestion Chauffeurs -->
+            <div id="admin-drivers-panel">
+                <!-- Barre de recherche Chauffeur par Nom, N° Taxi, Matricule ou Téléphone -->
+                <div class="app-surface-card p-3 mb-3">
+                    <label for="admin-driver-search" class="form-label small fw-bold text-muted mb-2">
+                        <i class="fa-solid fa-magnifying-glass text-warning me-1"></i>Rechercher par nom, N° taxi, matricule ou téléphone
+                    </label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light"><i class="fa-solid fa-id-card text-secondary"></i></span>
+                        <input type="text" id="admin-driver-search" class="form-control" dir="auto" placeholder="Ex: Hassan, 124, 1425 أ 40, 0661..." oninput="renderAdminPanel()">
+                        <button class="btn btn-outline-secondary px-3" type="button" onclick="clearAdminDriverSearch()" title="Effacer la recherche">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button class="btn btn-success btn-sm w-100 mb-3 fw-bold rounded-3 shadow-sm" style="padding-top: 10px; padding-bottom: 10px;" onclick="adminAddDriverModal()">
+                    <i class="fa-solid fa-plus me-1"></i>Ajouter un nouveau chauffeur manuellement
+                </button>
+                <div id="admin-drivers-list" class="d-flex flex-column gap-2"></div>
+            </div>
+
+            <!-- Liste Réclamations Clients -->
+            <div id="admin-reclamations-panel" style="display: none;">
+                <div id="admin-reclamations-list" class="d-flex flex-column gap-2"></div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL RÉSERVATION TRAJET -> ESPACE CHAUFFEUR -->
+    <!-- ========================================== -->
+    <div class="modal fade" id="bookingModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content rounded-4 border-0 shadow-lg overflow-hidden">
+                <div class="modal-header text-white py-3" style="background: linear-gradient(135deg, var(--ochre-deep), var(--ochre-primary));">
+                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-paper-plane me-2"></i>Envoyer Demande au Chauffeur</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-3 p-sm-4">
+                    <div class="alert alert-light border rounded-4 d-flex justify-content-between align-items-center py-2.5 px-3 mb-3 gap-2 flex-wrap">
+                        <div>
+                            <strong id="modal-driver-name" class="text-dark" dir="auto">Nom Chauffeur</strong>
+                            <div class="small text-muted"><i class="fa-solid fa-location-dot text-danger me-1"></i><span id="modal-driver-quartier">Quartier</span></div>
+                        </div>
+                        <div class="d-flex flex-wrap gap-1.5">
+                            <span class="taxi-badge-num moto-plate-text" id="modal-driver-taxi-num" style="display: none;" dir="auto">N° Taxi</span>
+                            <span class="moto-number-plate moto-plate-text" id="modal-driver-plate" dir="auto">Matricule</span>
+                        </div>
+                    </div>
+
+                    <form id="booking-form" onsubmit="sendBookingToDriverSpace(event)">
+                        <input type="hidden" id="booking-driver-id">
+
+                        <div class="row g-2 mb-2">
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold">Votre Nom</label>
+                                <input type="text" id="book-client-name" class="form-control form-control-sm" dir="auto" placeholder="Ex: Karim" required>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold">Votre Téléphone</label>
+                                <input type="tel" id="book-client-phone" class="form-control form-control-sm" placeholder="06..." required>
+                            </div>
+                        </div>
+
+                        <div class="mb-2 autocomplete-wrapper">
+                            <label class="form-label small fw-semibold"><i class="fa-solid fa-circle-dot text-success me-1"></i>Départ (Min)</label>
+                            <input type="text" id="book-from" class="form-control quartier-autocomplete" autocomplete="off" placeholder="Lieu de départ..." required>
+                        </div>
+
+                        <div class="mb-2 autocomplete-wrapper">
+                            <label class="form-label small fw-semibold"><i class="fa-solid fa-location-pin text-danger me-1"></i>Destination (Ila)</label>
+                            <input type="text" id="book-to" class="form-control quartier-autocomplete" autocomplete="off" placeholder="Où allez-vous ?" required>
+                        </div>
+
+                        <div class="row g-2 mb-2">
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold">Prix proposé (DH)</label>
+                                <input type="number" id="book-price" class="form-control" placeholder="Ex: 15" min="5" required>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold">Arrivée max (Minutes)</label>
+                                <select id="book-time" class="form-select" required>
+                                    <option value="2">Dans 2 min</option>
+                                    <option value="3">Dans 3 min</option>
+                                    <option value="5" selected>Dans 5 min</option>
+                                    <option value="7">Dans 7 min</option>
+                                    <option value="10">Dans 10 min</option>
+                                    <option value="15">Dans 15 min</option>
+                                    <option value="30">Dans 30 min</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mb-1">
+                            <label class="form-label small fw-semibold">Détails supplémentaires (Optionnel)</label>
+                            <input type="text" id="book-details" class="form-control form-control-sm" dir="auto" placeholder="Ex: Devant la pharmacie, 1 sac à dos...">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-fixed-footer">
+                    <button type="submit" id="booking-submit-btn" form="booking-form" class="btn btn-warning text-dark fw-bold w-100 rounded-3 shadow-sm py-2.5">
+                        <i class="fa-solid fa-id-card me-2"></i>Envoyer directement dans l'Espace Chauffeur
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL RÉPONSE CHAUFFEUR -> WHATSAPP CLIENT -->
+    <!-- ========================================== -->
+    <div class="modal fade" id="driverReplyModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content rounded-4 border-0 shadow-lg overflow-hidden">
+                <div class="modal-header bg-success text-white py-3">
+                    <h5 class="modal-title fw-bold"><i class="fa-brands fa-whatsapp me-2"></i>Répondre au Client sur WhatsApp</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-3 p-sm-4">
+                    <div class="bg-light border rounded-4 p-3 mb-3 small">
+                        <div class="fw-bold text-dark fs-6" id="reply-client-summary" dir="auto">Client • Téléphone</div>
+                        <div class="text-muted mt-1" id="reply-trip-summary" dir="auto">Départ → Destination • Prix • Temps</div>
+                    </div>
+
+                    <form id="driver-reply-form" onsubmit="submitDriverReplyToWhatsApp(event)">
+                        <input type="hidden" id="reply-request-id">
+
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold">Décision du chauffeur</label>
+                            <select id="reply-decision" class="form-select fw-semibold" onchange="onReplyDecisionChange(true)" required>
+                                <option value="accepte">Accepter la course</option>
+                                <option value="negocie">Proposer un autre prix / horaire</option>
+                                <option value="refuse">Refuser la course</option>
+                            </select>
+                        </div>
+
+                        <div class="row g-2 mb-2">
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold">Prix confirmé / proposé (DH)</label>
+                                <input type="number" id="reply-price" class="form-control" min="0" placeholder="Ex: 15">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold">Arrivée estimée (min)</label>
+                                <input type="number" id="reply-time" class="form-control" min="0" max="60" placeholder="Ex: 5">
+                            </div>
+                        </div>
+
+                        <div class="mb-1">
+                            <label class="form-label small fw-semibold">Message pour le client</label>
+                            <textarea id="reply-message" class="form-control" rows="3" dir="auto" placeholder="Ex: Je suis en route vers votre position..." required></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-fixed-footer">
+                    <button type="submit" id="reply-submit-btn" form="driver-reply-form" class="btn btn-whatsapp w-100 rounded-3 shadow-sm py-2.5">
+                        <i class="fa-brands fa-whatsapp fs-5 me-2 align-middle"></i>Envoyer la réponse sur WhatsApp du client
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL MODIFICATION CHAUFFEUR (ADMIN)       -->
+    <!-- ========================================== -->
+    <div class="modal fade" id="adminEditDriverModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content rounded-4 border-0 shadow-lg overflow-hidden">
+                <div class="modal-header bg-dark text-white py-3">
+                    <h5 class="modal-title fw-bold" id="admin-modal-title">Modifier Chauffeur</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-3 p-sm-4">
+                    <form id="admin-driver-form" onsubmit="saveAdminDriver(event)">
+                        <input type="hidden" id="edit-driver-id">
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold">Nom du chauffeur</label>
+                            <input type="text" id="edit-driver-name" class="form-control" dir="auto" required>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold">Téléphone</label>
+                            <input type="tel" id="edit-driver-phone" class="form-control" required>
+                        </div>
+                        <div class="mb-2" id="edit-taxi-number-group">
+                            <label class="form-label small fw-semibold">Numéro de Taxi</label>
+                            <input type="text" id="edit-driver-taxi-number" class="form-control fw-bold" dir="auto" placeholder="Ex: 124">
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold">Matricule (lettres, chiffres, FR ou AR)</label>
+                            <input type="text" id="edit-driver-plate" class="form-control fw-bold" dir="auto" required>
+                        </div>
+                        <div class="mb-2 autocomplete-wrapper">
+                            <label class="form-label small fw-semibold">Quartier</label>
+                            <input type="text" id="edit-driver-quartier" class="form-control quartier-autocomplete" autocomplete="off" required>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold">Mot de passe</label>
+                            <input type="text" id="edit-driver-pass" class="form-control" required>
+                        </div>
+                        <div class="mb-1">
+                            <label class="form-label small fw-semibold">Statut</label>
+                            <select id="edit-driver-status" class="form-select">
+                                <option value="disponible">Disponible</option>
+                                <option value="occupe">Occupé</option>
+                                <option value="absent">Absent</option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-fixed-footer">
+                    <button type="submit" id="admin-driver-submit-btn" form="admin-driver-form" class="btn btn-primary w-100 fw-bold rounded-3 py-2">Enregistrer les modifications</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- PETITE PAGE CONTACT CRÉATEUR (MODAL)       -->
+    <!-- ========================================== -->
+    <div class="modal fade" id="creatorContactModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm modal-dialog-scrollable">
+            <div class="modal-content rounded-4 border-0 shadow-lg overflow-hidden">
+                <div class="modal-header text-white py-3" style="background: linear-gradient(135deg, var(--ochre-deep), var(--ochre-primary));">
+                    <div>
+                        <h6 class="modal-title fw-bold mb-0"><i class="fa-solid fa-address-card me-2"></i>Contact Créateur</h6>
+                        <small class="opacity-75">M.Seddik ELidrissi</small>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-3">
+                    <div class="bg-light border rounded-3 p-2.5 mb-3 d-flex justify-content-between align-items-center">
+                        <div>
+                            <small class="text-muted d-block" style="font-size: 0.7rem;">Numéro direct</small>
+                            <span class="fw-bold text-dark small">+212 608 975 435</span>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-outline-secondary rounded-3" onclick="copyCreatorPhone()" title="Copier le numéro">
+                            <i class="fa-regular fa-copy"></i>
+                        </button>
+                    </div>
+
+                    <div class="d-flex flex-column gap-2">
+                        <a href="tel:+212608975435" class="contact-action-card contact-action-call">
+                            <span><i class="fa-solid fa-phone me-2"></i>Appel direct</span>
+                            <i class="fa-solid fa-chevron-right small"></i>
+                        </a>
+                        <a href="sms:+212608975435" class="contact-action-card contact-action-sms">
+                            <span><i class="fa-solid fa-comment-sms me-2"></i>Envoyer un SMS</span>
+                            <i class="fa-solid fa-chevron-right small"></i>
+                        </a>
+                        <a href="https://wa.me/212608975435" target="_blank" rel="noopener noreferrer" class="contact-action-card contact-action-whatsapp">
+                            <span><i class="fa-brands fa-whatsapp me-2 fs-6"></i>WhatsApp</span>
+                            <i class="fa-solid fa-chevron-right small"></i>
+                        </a>
+                    </div>
+                </div>
+                <div class="modal-fixed-footer">
+                    <button type="button" class="btn btn-secondary btn-sm w-100 rounded-3 fw-semibold" data-bs-dismiss="modal">Fermer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer Fixe -->
+    <footer class="fixed-footer">
+        <div class="text-start">
+            <span class="text-secondary small d-block" style="font-size: 0.66rem; line-height: 1.1;" id="footer-service-tag">MA MOTO MARRAKECH</span>
+            <span>Créé par : <strong>M.Seddik ELidrissi</strong></span>
+        </div>
+        <button type="button" class="footer-mail-btn" onclick="openCreatorContactModal()" title="Contacter le créateur" aria-label="Contacter le créateur">
+            <i class="fa-solid fa-envelope"></i>
+        </button>
+    </footer>
+
+    <!-- Scripts JS : Bootstrap, SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.5/dist/sweetalert2.all.min.js"></script>
+
+    <script>
+        // ============================================================
+        // 0. CONFIGURATION APPS SCRIPT (COLLEZ VOTRE LIEN /exec ICI)
+        // ============================================================
+        const APPS_SCRIPT_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbww2p8JLVEEtw6f5tAxB5N_2pnOA3mp7BTja4HVYXTFPhXMdRBSmk_zqvfiDYOAyjlBnA/exec';
+
+        // Rôle courant ('passenger' ou 'driver') & Service courant ('moto' ou 'taxi')
+        let currentUserRole = localStorage.getItem('mamoto_montaxi_user_role_v1') || 'passenger';
+        let currentServiceMode = localStorage.getItem('mamoto_montaxi_service_mode_v1') || 'moto';
+
+        function isTaxiMode() {
+            return currentServiceMode === 'taxi';
+        }
+
+        function getServiceLabel(capitalize = true) {
+            if (isTaxiMode()) {
+                return capitalize ? 'Mon Taxi' : 'mon taxi';
+            }
+            return capitalize ? 'Ma Moto' : 'ma moto';
+        }
+
+        function getVehicleWord(plural = false) {
+            if (isTaxiMode()) {
+                return plural ? 'taxis' : 'taxi';
+            }
+            return plural ? 'motos' : 'moto';
+        }
+
+        // ============================================================
+        // OVERLAY D'ACCUEIL EN 2 ÉTAPES (RÔLE -> SERVICE)
+        // ============================================================
+        function goToWelcomeStep(step) {
+            const step1El = document.getElementById('welcome-step-1');
+            const step2El = document.getElementById('welcome-step-2');
+            const pill1 = document.getElementById('step-pill-1');
+            const pill2 = document.getElementById('step-pill-2');
+            const subtitleEl = document.getElementById('welcome-subtitle-role');
+            const descEl = document.getElementById('welcome-desc-text');
+
+            if (step === 1) {
+                step1El.classList.remove('d-none');
+                step1El.classList.add('d-flex');
+                step2El.classList.add('d-none');
+                step2El.classList.remove('d-flex');
+
+                pill1.className = 'step-pill active';
+                pill2.className = 'step-pill';
+
+                if (subtitleEl) subtitleEl.textContent = 'Bienvenue !';
+                if (descEl) descEl.textContent = 'Dites-nous qui vous êtes pour personnaliser votre expérience.';
+            } else {
+                step1El.classList.add('d-none');
+                step1El.classList.remove('d-flex');
+                step2El.classList.remove('d-none');
+                step2El.classList.add('d-flex');
+
+                pill1.className = 'step-pill done';
+                pill2.className = 'step-pill active';
+
+                const isDriver = currentUserRole === 'driver';
+                if (subtitleEl) {
+                    subtitleEl.textContent = isDriver ? 'Espace Chauffeur' : 'Espace Passager';
+                }
+                if (descEl) {
+                    descEl.textContent = isDriver
+                        ? 'Choisissez le service que vous proposez à Marrakech.'
+                        : 'Choisissez le service que vous souhaitez utiliser à Marrakech.';
+                }
+            }
+        }
+
+        function selectUserRole(role) {
+            currentUserRole = role === 'driver' ? 'driver' : 'passenger';
+            localStorage.setItem('mamoto_montaxi_user_role_v1', currentUserRole);
+            unlockAudioContext();
+            goToWelcomeStep(2);
+        }
+
+        function openWelcomeOverlay() {
+            closeAllAutocompleteLists();
+            goToWelcomeStep(1);
+            const overlay = document.getElementById('welcome-overlay');
+            if (overlay) {
+                overlay.classList.remove('hidden');
+            }
+        }
+
+        function closeWelcomeOverlay() {
+            const overlay = document.getElementById('welcome-overlay');
+            if (overlay) {
+                overlay.classList.add('hidden');
+            }
+        }
+
+        function closeOffcanvasAndOpenOverlay() {
+            const offcanvasEl = document.getElementById('mainMenu');
+            const offcanvas = bootstrap.Offcanvas.getInstance(offcanvasEl);
+            if (offcanvas) offcanvas.hide();
+            openWelcomeOverlay();
+        }
+
+        function selectServiceMode(mode) {
+            currentServiceMode = mode === 'taxi' ? 'taxi' : 'moto';
+            localStorage.setItem('mamoto_montaxi_service_mode_v1', currentServiceMode);
+            unlockAudioContext();
+            applyServiceModeUI();
+            closeWelcomeOverlay();
+
+            isFirstPendingCheck = true;
+            lastKnownPendingIds = new Set();
+
+            // Redirige directement vers l'espace choisi à l'étape 1 (Passager -> client-view, Chauffeur -> driver-view)
+            const targetView = currentUserRole === 'driver' ? 'driver-view' : 'client-view';
+            switchView(targetView);
+        }
+
+        function applyServiceModeUI() {
+            const taxi = isTaxiMode();
+            document.body.classList.toggle('mode-taxi', taxi);
+            document.title = taxi ? 'Mon Taxi - Marrakech' : 'Ma Moto - Marrakech';
+
+            const iconClass = taxi ? 'fa-solid fa-taxi' : 'fa-solid fa-motorcycle';
+            const titleText = taxi ? 'Mon Taxi' : 'Ma Moto';
+
+            const brandIcon = document.getElementById('brand-service-icon');
+            const brandTitle = document.getElementById('brand-service-title');
+            const menuIcon = document.getElementById('menu-service-icon');
+            const menuTitle = document.getElementById('menu-service-title');
+            const menuFindLabel = document.getElementById('menu-find-label');
+            const menuDriverLabel = document.getElementById('menu-driver-label');
+            const menuFooterService = document.getElementById('menu-footer-service');
+            const footerTag = document.getElementById('footer-service-tag');
+            const onlyAvailLabel = document.getElementById('only-available-label');
+            const authBadgeIcon = document.getElementById('auth-badge-icon');
+            const authBadgeText = document.getElementById('auth-badge-text');
+            const authPortalTitle = document.getElementById('auth-portal-title');
+            const loginBtnLabel = document.getElementById('driver-login-btn-label');
+            const regBtnLabel = document.getElementById('driver-reg-btn-label');
+            const regTaxiGroup = document.getElementById('reg-taxi-number-group');
+            const regTaxiInput = document.getElementById('reg-taxi-number');
+            const regPlateLabel = document.getElementById('reg-plate-label');
+            const dashTaxiSection = document.getElementById('dash-taxi-number-section');
+            const dashTaxiBadge = document.getElementById('dash-taxi-num-badge');
+            const dashPlateSectionLabel = document.getElementById('dash-plate-section-label');
+            const dashPlateIcon = document.getElementById('dash-plate-icon');
+            const recVehicleLabel = document.getElementById('rec-vehicle-label');
+            const recMotoInput = document.getElementById('rec-moto-info');
+            const adminModeLabel = document.getElementById('admin-mode-label');
+            const editTaxiGroup = document.getElementById('edit-taxi-number-group');
+
+            if (brandIcon) brandIcon.className = iconClass;
+            if (brandTitle) brandTitle.textContent = titleText;
+            if (menuIcon) menuIcon.className = iconClass;
+            if (menuTitle) menuTitle.textContent = `Menu ${titleText}`;
+            if (menuFindLabel) menuFindLabel.textContent = taxi ? 'Trouver un Taxi (Client)' : 'Trouver une Moto (Client)';
+            if (menuDriverLabel) menuDriverLabel.textContent = taxi ? 'Espace Chauffeur Taxi' : 'Espace Chauffeur Moto';
+            if (menuFooterService) menuFooterService.textContent = taxi ? 'Service Taxi 24h/24 à Marrakech' : 'Service Moto 24h/24 à Marrakech';
+            if (footerTag) footerTag.textContent = taxi ? 'MON TAXI MARRAKECH' : 'MA MOTO MARRAKECH';
+            if (onlyAvailLabel) onlyAvailLabel.textContent = taxi ? 'Afficher uniquement les taxis disponibles' : 'Afficher uniquement les motos disponibles';
+            if (authBadgeIcon) authBadgeIcon.className = `${iconClass} me-1`;
+            if (authBadgeText) authBadgeText.textContent = taxi ? 'Espace Professionnel Taxi' : 'Espace Professionnel Moto';
+            if (authPortalTitle) authPortalTitle.textContent = taxi ? 'Portail Chauffeur Taxi Marrakech' : 'Portail Chauffeur Moto Marrakech';
+            if (loginBtnLabel) loginBtnLabel.textContent = taxi ? 'Se connecter & Activer mon Taxi' : 'Se connecter & Activer ma Moto';
+            if (regBtnLabel) regBtnLabel.textContent = taxi ? 'Créer mon compte Chauffeur Taxi' : 'Créer mon compte Chauffeur Moto';
+
+            if (regTaxiGroup) regTaxiGroup.style.display = taxi ? 'block' : 'none';
+            if (regTaxiInput) regTaxiInput.required = taxi;
+            if (regPlateLabel) {
+                regPlateLabel.textContent = taxi
+                    ? 'Matricule du taxi (lettres, chiffres, FR ou AR)'
+                    : 'Matricule de la moto (lettres, chiffres, FR ou AR)';
+            }
+
+            if (dashTaxiSection) dashTaxiSection.style.display = taxi ? 'block' : 'none';
+            if (dashTaxiBadge) dashTaxiBadge.style.display = taxi ? 'inline-flex' : 'none';
+            if (dashPlateSectionLabel) {
+                dashPlateSectionLabel.textContent = taxi
+                    ? '2B. Mon Matricule Taxi (Chiffres / Lettres FR ou AR)'
+                    : '2. Mon Matricule Moto (Chiffres / Lettres FR ou AR)';
+            }
+            if (dashPlateIcon) dashPlateIcon.className = taxi ? 'fa-solid fa-car' : 'fa-solid fa-id-card';
+
+            if (recVehicleLabel) {
+                recVehicleLabel.textContent = taxi
+                    ? 'Numéro de Taxi, Matricule ou Nom du Chauffeur concerné'
+                    : 'Matricule de la Moto ou Nom du Chauffeur concerné';
+            }
+            if (recMotoInput) {
+                recMotoInput.placeholder = taxi
+                    ? 'Ex: Taxi N° 124 / Matricule 12345 أ 40'
+                    : 'Ex: Matricule 12345 أ 40 ou 4582-A-40';
+            }
+            if (adminModeLabel) adminModeLabel.textContent = titleText;
+            if (editTaxiGroup) editTaxiGroup.style.display = taxi ? 'block' : 'none';
+        }
+
+        // ============================================================
+        // SYSTÈME D'INDICATEUR DE CHARGEMENT UNIQUE (SANS DOUBLON)
+        // ============================================================
+        let activeLoadingCount = 0;
+        let isBlockingLoaderOpen = false;
+
+        function syncBannerVisibility(message) {
+            const banner = document.getElementById('global-loading-banner');
+            const textEl = document.getElementById('global-loading-text');
+            if (!banner) return;
+
+            if (message && textEl) {
+                textEl.textContent = message;
+            }
+
+            if (isBlockingLoaderOpen || activeLoadingCount <= 0) {
+                banner.classList.remove('show');
+            } else {
+                banner.classList.add('show');
+            }
+        }
+
+        function showLoadingBanner(message = 'En cours de chargement...') {
+            activeLoadingCount++;
+            syncBannerVisibility(message);
+        }
+
+        function hideLoadingBanner() {
+            activeLoadingCount = Math.max(0, activeLoadingCount - 1);
+            syncBannerVisibility();
+        }
+
+        function setButtonLoading(btnEl, isLoading, loadingLabel = 'Chargement...') {
+            if (!btnEl) return;
+            if (isLoading) {
+                if (!btnEl.dataset.originalHtml) {
+                    btnEl.dataset.originalHtml = btnEl.innerHTML;
+                }
+                btnEl.disabled = true;
+                btnEl.innerHTML = `<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>${loadingLabel}`;
+            } else {
+                btnEl.disabled = false;
+                if (btnEl.dataset.originalHtml) {
+                    btnEl.innerHTML = btnEl.dataset.originalHtml;
+                    delete btnEl.dataset.originalHtml;
+                }
+            }
+        }
+
+        function openBlockingLoader(title = 'En cours de chargement...', text = 'Veuillez patienter quelques instants...') {
+            if (isBlockingLoaderOpen && Swal.isVisible() && Swal.isLoading()) {
+                return;
+            }
+            isBlockingLoaderOpen = true;
+            syncBannerVisibility();
+
+            Swal.fire({
+                title,
+                text,
+                allowOutsideClick: false,
+                allowEscapeKey: false,
+                showConfirmButton: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+        }
+
+        function closeBlockingLoader() {
+            if (!isBlockingLoaderOpen) return;
+            isBlockingLoaderOpen = false;
+            if (Swal.isVisible() && Swal.isLoading()) {
+                Swal.close();
+            }
+            syncBannerVisibility();
+        }
+
+        function isCloudConfigured() {
+            return Boolean(
+                APPS_SCRIPT_WEB_APP_URL &&
+                APPS_SCRIPT_WEB_APP_URL.startsWith('https://script.google.com/macros/s/') &&
+                !APPS_SCRIPT_WEB_APP_URL.includes('COLLEZ_ICI')
+            );
+        }
+
+        function keepZero(value) {
+            if (value === null || value === undefined) return '';
+            return String(value).trim();
+        }
+
+        function sanitizeMotoPlate(value) {
+            if (value === null || value === undefined) return '';
+            return String(value)
+                .replace(/[\u200B-\u200D\uFEFF]/g, '')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        function toInternationalDigits(phone) {
+            let digits = keepZero(phone).replace(/\D/g, '');
+            if (digits.startsWith('212')) {
+                return digits;
+            }
+            if (digits.startsWith('0')) {
+                digits = digits.substring(1);
+            }
+            return '212' + digits;
+        }
+
+        // ============================================================
+        // NOTIFICATION SONORE POUR NOUVELLE DEMANDE CHAUFFEUR
+        // ============================================================
+        let audioCtxInstance = null;
+        let lastKnownPendingIds = new Set();
+        let isFirstPendingCheck = true;
+        let driverPollTimer = null;
+        let unansweredReminderTimer = null;
+        const UNANSWERED_REMINDER_MS = 12000;
+
+        function unlockAudioContext() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return null;
+                if (!audioCtxInstance) {
+                    audioCtxInstance = new AudioCtx();
+                }
+                if (audioCtxInstance.state === 'suspended') {
+                    audioCtxInstance.resume();
+                }
+                return audioCtxInstance;
+            } catch (e) {
+                console.warn('AudioContext unavailable:', e);
+                return null;
+            }
+        }
+
+        function playNewRequestSound() {
+            const ctx = unlockAudioContext();
+            if (!ctx) return;
+
+            const now = ctx.currentTime;
+            const filter = ctx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(2800, now);
+            filter.Q.setValueAtTime(1.2, now);
+            filter.connect(ctx.destination);
+
+            const patterns = [
+                { start: 0.00, freqs: [698.46, 987.77, 1396.91], step: 0.14, dur: 0.32 },
+                { start: 0.95, freqs: [698.46, 987.77, 1396.91], step: 0.14, dur: 0.32 },
+                { start: 1.90, freqs: [783.99, 1046.50, 1567.98], step: 0.14, dur: 0.34 },
+                { start: 2.90, freqs: [880.00, 1174.66, 1760.00], step: 0.14, dur: 0.55 }
+            ];
+
+            patterns.forEach(pat => {
+                pat.freqs.forEach((freq, idx) => {
+                    const t0 = now + pat.start + (idx * pat.step);
+                    const t1 = t0 + pat.dur;
+
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+
+                    osc.type = idx % 2 === 0 ? 'sawtooth' : 'triangle';
+                    osc.frequency.setValueAtTime(freq, t0);
+
+                    gain.gain.setValueAtTime(0.0001, t0);
+                    gain.gain.linearRampToValueAtTime(0.55, t0 + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, t1);
+
+                    osc.connect(gain);
+                    gain.connect(filter);
+
+                    osc.start(t0);
+                    osc.stop(t1 + 0.02);
+                });
+            });
+        }
+
+        function stopUnansweredReminder() {
+            if (unansweredReminderTimer) {
+                clearInterval(unansweredReminderTimer);
+                unansweredReminderTimer = null;
+            }
+        }
+
+        function syncUnansweredReminder(pendingCount) {
+            const isDriverActive = document.getElementById('driver-view')?.classList.contains('active');
+            const currentDriverId = localStorage.getItem(getStorageKeys().CURRENT_DRIVER);
+
+            if (!isDriverActive || !currentDriverId || pendingCount <= 0) {
+                stopUnansweredReminder();
+                return;
+            }
+
+            if (unansweredReminderTimer) return;
+
+            unansweredReminderTimer = setInterval(() => {
+                const stillDriverActive = document.getElementById('driver-view')?.classList.contains('active');
+                const stillDriverId = localStorage.getItem(getStorageKeys().CURRENT_DRIVER);
+                if (!stillDriverActive || !stillDriverId) {
+                    stopUnansweredReminder();
+                    return;
+                }
+
+                const stillPending = getRequests().filter(
+                    r => r.driverId === stillDriverId && r.status !== 'repondu'
+                ).length;
+
+                if (stillPending <= 0) {
+                    stopUnansweredReminder();
+                    return;
+                }
+
+                playNewRequestSound();
+                if (navigator.vibrate) {
+                    navigator.vibrate([250, 100, 250]);
+                }
+            }, UNANSWERED_REMINDER_MS);
+        }
+
+        function checkNewDriverRequestsSound(myRequests) {
+            const currentPendingIds = new Set(
+                myRequests
+                    .filter(r => r.status !== 'repondu')
+                    .map(r => keepZero(r.id))
+            );
+
+            syncUnansweredReminder(currentPendingIds.size);
+
+            if (isFirstPendingCheck) {
+                lastKnownPendingIds = currentPendingIds;
+                isFirstPendingCheck = false;
+                return;
+            }
+
+            let hasNewDemand = false;
+            currentPendingIds.forEach(id => {
+                if (!lastKnownPendingIds.has(id)) {
+                    hasNewDemand = true;
+                }
+            });
+
+            lastKnownPendingIds = currentPendingIds;
+
+            if (hasNewDemand) {
+                playNewRequestSound();
+                if (navigator.vibrate) {
+                    navigator.vibrate([300, 120, 300, 120, 400]);
+                }
+                Swal.fire({
+                    toast: true,
+                    position: 'top',
+                    icon: 'info',
+                    title: 'Nouvelle demande client reçue !',
+                    showConfirmButton: false,
+                    timer: 3500
+                });
+            }
+        }
+
+        function startDriverBackgroundPolling() {
+            if (driverPollTimer) clearInterval(driverPollTimer);
+            driverPollTimer = setInterval(async () => {
+                const isDriverActive = document.getElementById('driver-view')?.classList.contains('active');
+                const currentDriverId = localStorage.getItem(getStorageKeys().CURRENT_DRIVER);
+                if (!isDriverActive || !currentDriverId) {
+                    stopUnansweredReminder();
+                    return;
+                }
+                if (!isCloudConfigured()) return;
+
+                try {
+                    const formBody = new URLSearchParams();
+                    formBody.append('payload', JSON.stringify({
+                        action: 'getAll',
+                        serviceType: currentServiceMode
+                    }));
+                    const response = await fetch(APPS_SCRIPT_WEB_APP_URL, {
+                        method: 'POST',
+                        body: formBody
+                    });
+                    if (!response.ok) return;
+                    const data = await response.json();
+                    if (data && data.ok && Array.isArray(data.requests)) {
+                        const normalizedReqs = data.requests
+                            .filter(r => !r.serviceType || r.serviceType === currentServiceMode)
+                            .map(normalizeClientRequest);
+                        localStorage.setItem(getStorageKeys().REQUESTS, JSON.stringify(normalizedReqs));
+                        renderDriverRequests();
+                    }
+                } catch (err) {
+                    // Silencieux en arrière-plan
+                }
+            }, 12000);
+        }
+
+        document.addEventListener('pointerdown', unlockAudioContext, { once: true });
+
+        // ============================================================
+        // 1. LISTE COMPLÈTE DES QUARTIERS & LIEUX DE MARRAKECH
+        // ============================================================
+        const MARRAKECH_QUARTIERS = [
+            "Guéliz", "Hivernage", "Jemaa el-Fna", "Médina", "Majorelle", "Semlalia",
+            "Daoudiate", "Amelkis", "Palmeraie", "Targa", "Massira 1", "Massira 2",
+            "Massira 3", "M'hamid", "Hay Hassani", "Sidi Youssef Ben Ali (SYBA)",
+            "Agdal", "Bab Doukkala", "Bab Ghmat", "Bab Agnaou", "Bab El Khemis",
+            "Mellah", "Kasbah", "Koutoubia", "Gare ONCF Marrakech", "Aéroport Marrakech-Ménara",
+            "Ménara Mall", "Carré Eden", "Plaza Marrakech", "Al Mazar", "Sidi Ghanem",
+            "Izdihar", "Issil", "Amerchich", "Hay Mohammadi", "Azli", "Askjour",
+            "Bouskri", "Camp El Ghoul", "Chrifia", "Douar Iziki", "Ennakhil",
+            "Fadlallah", "Gare Routière Bab Doukkala", "Hôpital Ibn Tofail", "CHU Mohammed VI",
+            "Faculté des Sciences Semlalia", "Faculté de Médecine", "Jardin Majorelle",
+            "Jardin Secret", "Kech Hotel", "Lotissement VITA",
+            "Mabrouka", "Manar", "Mouassine", "Riad Zitoun", "Route de Casablanca",
+            "Route de Fès", "Route de l'Ourika", "Route d'Amizmiz", "Route de Safi",
+            "Route de Ouarzazate", "Sidi Mimoun", "Socoma", "Taddart", "Tamansourt",
+            "Victor Hugo", "Zerktouni", "Place 16 Novembre", "Boulevard Mohammed VI",
+            "Avenue Mohammed V", "Quartier Industriel", "Assif", "Badii", "El Harti"
+        ].sort((a, b) => a.localeCompare(b, 'fr'));
+
+        // ============================================================
+        // SYSTÈME DE SAISIE AUTOMATIQUE PERSONNALISÉ (MOBILE & PC)
+        // ============================================================
+        function closeAllAutocompleteLists(exceptEl) {
+            document.querySelectorAll('.autocomplete-items').forEach(list => {
+                if (list !== exceptEl) {
+                    list.remove();
+                }
+            });
+        }
+
+        function selectAutocompleteValue(input, value) {
+            input.dataset.selecting = 'true';
+            input.value = value;
+            closeAllAutocompleteLists();
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+            input.dispatchEvent(new Event('change', { bubbles: true }));
+            closeAllAutocompleteLists();
+            input.blur();
+            setTimeout(() => {
+                closeAllAutocompleteLists();
+                delete input.dataset.selecting;
+            }, 60);
+        }
+
+        function initCustomAutocomplete() {
+            const inputs = document.querySelectorAll('.quartier-autocomplete');
+
+            inputs.forEach(input => {
+                const showDropdown = () => {
+                    if (input.dataset.selecting === 'true') {
+                        closeAllAutocompleteLists();
+                        return;
+                    }
+
+                    const wrapper = input.closest('.autocomplete-wrapper');
+                    if (!wrapper) return;
+
+                    closeAllAutocompleteLists();
+                    const val = input.value.trim();
+                    const valLower = val.toLowerCase();
+
+                    const listDiv = document.createElement('div');
+                    listDiv.className = 'autocomplete-items';
+
+                    const matches = MARRAKECH_QUARTIERS.filter(q =>
+                        q.toLowerCase().includes(valLower)
+                    );
+
+                    if (val.length > 0 && !MARRAKECH_QUARTIERS.some(q => q.toLowerCase() === valLower)) {
+                        const customItem = document.createElement('div');
+                        customItem.className = 'autocomplete-item autocomplete-custom-hint';
+                        customItem.innerHTML = `<i class="fa-solid fa-plus-circle me-2"></i>Utiliser : "<strong>${val}</strong>"`;
+                        customItem.addEventListener('click', (e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            selectAutocompleteValue(input, val);
+                        });
+                        listDiv.appendChild(customItem);
+                    }
+
+                    matches.slice(0, 25).forEach(quartier => {
+                        const item = document.createElement('div');
+                        item.className = 'autocomplete-item';
+
+                        if (val.length > 0) {
+                            const idx = quartier.toLowerCase().indexOf(valLower);
+                            const before = quartier.substring(0, idx);
+                            const match = quartier.substring(idx, idx + val.length);
+                            const after = quartier.substring(idx + val.length);
+                            item.innerHTML = `<i class="fa-solid fa-location-dot text-danger me-2"></i><span>${before}<strong>${match}</strong>${after}</span>`;
+                        } else {
+                            item.innerHTML = `<i class="fa-solid fa-location-dot text-muted me-2"></i><span>${quartier}</span>`;
+                        }
+
+                        item.addEventListener('click', (e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            selectAutocompleteValue(input, quartier);
+                        });
+
+                        listDiv.appendChild(item);
+                    });
+
+                    if (listDiv.children.length > 0) {
+                        wrapper.appendChild(listDiv);
+                    }
+                };
+
+                input.addEventListener('focus', showDropdown);
+                input.addEventListener('input', showDropdown);
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('.autocomplete-wrapper')) {
+                    closeAllAutocompleteLists();
+                }
+            });
+        }
+
+        // ============================================================
+        // 2. GESTION DES DONNÉES (GOOGLE SHEETS + CACHE LOCAL)
+        // ============================================================
+        function getStorageKeys() {
+            const prefix = `mamoto_montaxi_${currentServiceMode}_v1`;
+            return {
+                DRIVERS: `${prefix}_drivers`,
+                CURRENT_DRIVER: `${prefix}_current_driver`,
+                REQUESTS: `${prefix}_requests`,
+                RECLAMATIONS: `${prefix}_reclamations`
+            };
+        }
+
+        const DEFAULT_MOTO_DRIVERS = [
+            {
+                id: 'drv_m_1',
+                serviceType: 'moto',
+                name: 'Hassan Benali',
+                phone: '0661102030',
+                taxiNumber: '',
+                motoPlate: '1425 أ 40',
+                password: '0123',
+                quartier: 'Guéliz',
+                status: 'disponible',
+                isOnline: true,
+                blockedUntil: null
+            },
+            {
+                id: 'drv_m_2',
+                serviceType: 'moto',
+                name: 'Brahim Oukacha',
+                phone: '0662457890',
+                taxiNumber: '',
+                motoPlate: '3890-B-40',
+                password: '0456',
+                quartier: 'Jemaa el-Fna',
+                status: 'disponible',
+                isOnline: true,
+                blockedUntil: null
+            },
+            {
+                id: 'drv_m_3',
+                serviceType: 'moto',
+                name: 'Rachid Tazi',
+                phone: '0663987654',
+                taxiNumber: '',
+                motoPlate: '0912 د 40',
+                password: '0789',
+                quartier: 'Gare ONCF Marrakech',
+                status: 'occupe',
+                isOnline: true,
+                blockedUntil: null
+            },
+            {
+                id: 'drv_m_4',
+                serviceType: 'moto',
+                name: 'Omar El Mansouri',
+                phone: '0664112233',
+                taxiNumber: '',
+                motoPlate: '5104-M-40',
+                password: '0000',
+                quartier: 'Massira 1',
+                status: 'absent',
+                isOnline: true,
+                blockedUntil: null
+            }
+        ];
+
+        const DEFAULT_TAXI_DRIVERS = [
+            {
+                id: 'drv_t_1',
+                serviceType: 'taxi',
+                name: 'Abdelilah El Fassi',
+                phone: '0665112233',
+                taxiNumber: '112',
+                motoPlate: '8421 أ 40',
+                password: '0123',
+                quartier: 'Aéroport Marrakech-Ménara',
+                status: 'disponible',
+                isOnline: true,
+                blockedUntil: null
+            },
+            {
+                id: 'drv_t_2',
+                serviceType: 'taxi',
+                name: 'Karim Zahidi',
+                phone: '0666778899',
+                taxiNumber: '248',
+                motoPlate: '6190-T-40',
+                password: '0456',
+                quartier: 'Hivernage',
+                status: 'disponible',
+                isOnline: true,
+                blockedUntil: null
+            },
+            {
+                id: 'drv_t_3',
+                serviceType: 'taxi',
+                name: 'Driss Chraibi',
+                phone: '0667334455',
+                taxiNumber: '305',
+                motoPlate: '2740 ب 40',
+                password: '0789',
+                quartier: 'Gare ONCF Marrakech',
+                status: 'occupe',
+                isOnline: true,
+                blockedUntil: null
+            }
+        ];
+
+        function normalizeClientDriver(d) {
+            const plate = sanitizeMotoPlate(d.motoPlate || '');
+            const taxiNum = sanitizeMotoPlate(d.taxiNumber || '');
+            return {
+                id: keepZero(d.id),
+                serviceType: keepZero(d.serviceType) || currentServiceMode,
+                name: keepZero(d.name),
+                phone: keepZero(d.phone),
+                taxiNumber: taxiNum,
+                motoPlate: plate || 'À définir',
+                password: keepZero(d.password),
+                quartier: keepZero(d.quartier),
+                status: keepZero(d.status) || 'disponible',
+                isOnline: d.isOnline === true || String(d.isOnline).toLowerCase() === 'true',
+                blockedUntil: (d.blockedUntil === '' || d.blockedUntil === null || d.blockedUntil === undefined)
+                    ? null
+                    : Number(d.blockedUntil)
+            };
+        }
+
+        function normalizeClientRequest(r) {
+            return {
+                id: keepZero(r.id),
+                serviceType: keepZero(r.serviceType) || currentServiceMode,
+                driverId: keepZero(r.driverId),
+                driverName: keepZero(r.driverName),
+                taxiNumber: sanitizeMotoPlate(r.taxiNumber || ''),
+                motoPlate: sanitizeMotoPlate(r.motoPlate || ''),
+                clientName: keepZero(r.clientName),
+                clientPhone: keepZero(r.clientPhone),
+                fromLoc: keepZero(r.fromLoc),
+                toLoc: keepZero(r.toLoc),
+                price: keepZero(r.price),
+                arrivalTime: keepZero(r.arrivalTime),
+                details: keepZero(r.details),
+                status: keepZero(r.status) || 'en_attente',
+                replyType: keepZero(r.replyType),
+                replyPrice: keepZero(r.replyPrice),
+                replyTime: keepZero(r.replyTime),
+                replyMessage: keepZero(r.replyMessage),
+                createdAt: keepZero(r.createdAt),
+                repliedAt: keepZero(r.repliedAt)
+            };
+        }
+
+        function normalizeClientReclamation(r) {
+            return {
+                id: keepZero(r.id),
+                serviceType: keepZero(r.serviceType) || currentServiceMode,
+                clientName: keepZero(r.clientName),
+                clientPhone: keepZero(r.clientPhone),
+                motoInfo: sanitizeMotoPlate(r.motoInfo || ''),
+                message: keepZero(r.message),
+                date: keepZero(r.date)
+            };
+        }
+
+        async function apiCall(payloadObj, loadingMessage = 'Synchronisation en cours...') {
+            if (!isCloudConfigured()) {
+                return null;
+            }
+            showLoadingBanner(loadingMessage);
+            try {
+                const formBody = new URLSearchParams();
+                formBody.append('payload', JSON.stringify({
+                    serviceType: currentServiceMode,
+                    ...payloadObj
+                }));
+
+                const response = await fetch(APPS_SCRIPT_WEB_APP_URL, {
+                    method: 'POST',
+                    body: formBody
+                });
+
+                if (!response.ok) {
+                    throw new Error('Erreur réseau (' + response.status + ')');
+                }
+                const data = await response.json();
+                if (!data.ok) {
+                    throw new Error(data.error || 'Erreur serveur Apps Script');
+                }
+                return data;
+            } finally {
+                hideLoadingBanner();
+            }
+        }
+
+        async function refreshFromCloud(showToast = false) {
+            if (!isCloudConfigured()) {
+                renderClientDrivers();
+                renderDriverRequests();
+                return;
+            }
+
+            const icon = document.getElementById('refresh-icon');
+            if (icon) icon.classList.add('fa-spin');
+
+            try {
+                const data = await apiCall({
+                    action: 'getAll',
+                    serviceType: currentServiceMode
+                }, 'Actualisation des données...');
+
+                if (data) {
+                    const keys = getStorageKeys();
+                    const drivers = Array.isArray(data.drivers)
+                        ? data.drivers.filter(d => !d.serviceType || d.serviceType === currentServiceMode).map(normalizeClientDriver)
+                        : [];
+                    const requests = Array.isArray(data.requests)
+                        ? data.requests.filter(r => !r.serviceType || r.serviceType === currentServiceMode).map(normalizeClientRequest)
+                        : [];
+                    const recs = Array.isArray(data.reclamations)
+                        ? data.reclamations.filter(r => !r.serviceType || r.serviceType === currentServiceMode).map(normalizeClientReclamation)
+                        : [];
+
+                    if (drivers.length > 0) {
+                        localStorage.setItem(keys.DRIVERS, JSON.stringify(drivers));
+                    }
+                    localStorage.setItem(keys.REQUESTS, JSON.stringify(requests));
+                    localStorage.setItem(keys.RECLAMATIONS, JSON.stringify(recs));
+
+                    renderClientDrivers();
+                    if (document.getElementById('driver-view').classList.contains('active')) {
+                        checkDriverSession();
+                    }
+                    if (document.getElementById('admin-view').classList.contains('active')) {
+                        renderAdminPanel();
+                    }
+
+                    if (showToast) {
+                        Swal.fire({
+                            toast: true,
+                            position: 'top-end',
+                            icon: 'success',
+                            title: 'Données synchronisées',
+                            showConfirmButton: false,
+                            timer: 1300
+                        });
+                    }
+                }
+            } catch (err) {
+                console.error('Sync error:', err);
+            } finally {
+                if (icon) icon.classList.remove('fa-spin');
+            }
+        }
+
+        function getDrivers() {
+            const keys = getStorageKeys();
+            const data = localStorage.getItem(keys.DRIVERS);
+            if (!data) {
+                const defaults = isTaxiMode() ? DEFAULT_TAXI_DRIVERS : DEFAULT_MOTO_DRIVERS;
+                localStorage.setItem(keys.DRIVERS, JSON.stringify(defaults));
+                return defaults.map(normalizeClientDriver);
+            }
+            return JSON.parse(data).map(normalizeClientDriver);
+        }
+
+        async function saveDrivers(drivers, loadingLabel = 'Mise à jour en cours...') {
+            const keys = getStorageKeys();
+            const normalized = drivers.map(d => normalizeClientDriver({ ...d, serviceType: currentServiceMode }));
+            localStorage.setItem(keys.DRIVERS, JSON.stringify(normalized));
+            renderClientDrivers();
+            if (document.getElementById('admin-view').classList.contains('active')) {
+                renderAdminPanel();
+            }
+
+            if (isCloudConfigured()) {
+                try {
+                    await apiCall({
+                        action: 'saveDrivers',
+                        serviceType: currentServiceMode,
+                        drivers: normalized
+                    }, loadingLabel);
+                } catch (err) {
+                    console.error('Save drivers error:', err);
+                }
+            }
+        }
+
+        function getRequests() {
+            const keys = getStorageKeys();
+            const data = localStorage.getItem(keys.REQUESTS);
+            return data ? JSON.parse(data).map(normalizeClientRequest) : [];
+        }
+
+        function saveRequestsLocal(requests) {
+            const keys = getStorageKeys();
+            const normalized = requests.map(r => normalizeClientRequest({ ...r, serviceType: currentServiceMode }));
+            localStorage.setItem(keys.REQUESTS, JSON.stringify(normalized));
+            renderDriverRequests();
+            if (document.getElementById('admin-view')?.classList.contains('active')) {
+                renderAdminPanel();
+            }
+        }
+
+        function getReclamations() {
+            const keys = getStorageKeys();
+            const data = localStorage.getItem(keys.RECLAMATIONS);
+            return data ? JSON.parse(data).map(normalizeClientReclamation) : [];
+        }
+
+        async function saveReclamations(recs, singleNewRec = null, loadingLabel = 'Envoi en cours...') {
+            const keys = getStorageKeys();
+            const normalized = recs.map(r => normalizeClientReclamation({ ...r, serviceType: currentServiceMode }));
+            localStorage.setItem(keys.RECLAMATIONS, JSON.stringify(normalized));
+            if (document.getElementById('admin-view').classList.contains('active')) {
+                renderAdminPanel();
+            }
+
+            if (isCloudConfigured()) {
+                const payload = singleNewRec
+                    ? {
+                        action: 'addReclamation',
+                        serviceType: currentServiceMode,
+                        reclamation: normalizeClientReclamation({ ...singleNewRec, serviceType: currentServiceMode })
+                    }
+                    : {
+                        action: 'saveReclamations',
+                        serviceType: currentServiceMode,
+                        reclamations: normalized
+                    };
+
+                try {
+                    await apiCall(payload, loadingLabel);
+                } catch (err) {
+                    console.error('Save reclamations error:', err);
+                }
+            }
+        }
+
+        function isDriverBlocked(driver) {
+            if (!driver.blockedUntil) return false;
+            if (Date.now() < driver.blockedUntil) {
+                return true;
+            } else {
+                const drivers = getDrivers();
+                const idx = drivers.findIndex(d => d.id === driver.id);
+                if (idx !== -1) {
+                    drivers[idx].blockedUntil = null;
+                    saveDrivers(drivers, 'Mise à jour du compte...');
+                }
+                return false;
+            }
+        }
+
+        // ============================================================
+        // 3. NAVIGATION ENTRE LES VUES
+        // ============================================================
+        function navTo(viewId) {
+            const offcanvasEl = document.getElementById('mainMenu');
+            const offcanvas = bootstrap.Offcanvas.getInstance(offcanvasEl);
+            if (offcanvas) offcanvas.hide();
+            switchView(viewId);
+        }
+
+        function switchView(viewId) {
+            closeAllAutocompleteLists();
+            if (viewId !== 'driver-view') {
+                stopUnansweredReminder();
+            }
+            document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+            document.getElementById(viewId).classList.add('active');
+
+            if (viewId === 'client-view') {
+                renderClientDrivers();
+                refreshFromCloud(false);
+            }
+            if (viewId === 'driver-view') {
+                checkDriverSession();
+                refreshFromCloud(false);
+            }
+            if (viewId === 'admin-view') {
+                renderAdminPanel();
+                refreshFromCloud(false);
+            }
+        }
+
+        // ============================================================
+        // 4. ESPACE CLIENT : FILTRAGE, STATUTS & DEMANDE CHAUFFEUR
+        // ============================================================
+        function clearClientFilter() {
+            document.getElementById('client-quartier-filter').value = '';
+            closeAllAutocompleteLists();
+            renderClientDrivers();
+        }
+
+        function renderClientDrivers() {
+            const container = document.getElementById('drivers-list-container');
+            const filterText = document.getElementById('client-quartier-filter').value.trim().toLowerCase();
+            const onlyAvailable = document.getElementById('only-available-toggle').checked;
+
+            const allDrivers = getDrivers();
+            let visibleDrivers = allDrivers.filter(d => d.isOnline && !isDriverBlocked(d));
+
+            const availableCount = visibleDrivers.filter(d => d.status === 'disponible').length;
+            document.getElementById('online-count-badge').textContent = `${availableCount} disponible(s)`;
+
+            if (onlyAvailable) {
+                visibleDrivers = visibleDrivers.filter(d => d.status === 'disponible');
+            }
+
+            if (filterText !== '') {
+                visibleDrivers = visibleDrivers.filter(d =>
+                    d.quartier.toLowerCase().includes(filterText) ||
+                    (isTaxiMode() && keepZero(d.taxiNumber).toLowerCase().includes(filterText))
+                );
+            }
+
+            if (visibleDrivers.length === 0) {
+                const vPlural = getVehicleWord(true);
+                container.innerHTML = `
+                    <div class="text-center app-surface-card p-4">
+                        <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-warning-subtle text-warning-emphasis mb-2" style="width: 56px; height: 56px;">
+                            <i class="${isTaxiMode() ? 'fa-solid fa-taxi' : 'fa-solid fa-motorcycle'} fs-4"></i>
+                        </div>
+                        <h6 class="fw-bold text-dark mt-1">Aucun ${getVehicleWord(false)} trouvé</h6>
+                        <p class="small text-muted mb-3">Aucun chauffeur ${getVehicleWord(false)} disponible ne correspond à ce quartier pour le moment.</p>
+                        ${onlyAvailable ? `<button class="btn btn-sm btn-outline-warning text-dark fw-bold rounded-3 px-3 py-2" onclick="document.getElementById('only-available-toggle').checked=false; renderClientDrivers();">Voir aussi les chauffeurs ${vPlural} occupés/absents</button>` : ''}
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = visibleDrivers.map(driver => {
+                let statusBadge = '';
+                let stripClass = '';
+
+                if (driver.status === 'disponible') {
+                    statusBadge = `<span class="badge rounded-pill bg-success-subtle text-success border border-success px-3 py-2 fw-semibold"><span class="pulse-dot bg-success"></span>Disponible</span>`;
+                    stripClass = 'status-disponible';
+                } else if (driver.status === 'occupe') {
+                    statusBadge = `<span class="badge rounded-pill bg-warning-subtle text-warning-emphasis border border-warning px-3 py-2 fw-semibold"><i class="fa-solid fa-user-clock me-1"></i>Occupé</span>`;
+                    stripClass = 'status-occupe';
+                } else {
+                    statusBadge = `<span class="badge rounded-pill bg-danger-subtle text-danger border border-danger px-3 py-2 fw-semibold"><i class="fa-solid fa-ban me-1"></i>Absent</span>`;
+                    stripClass = 'status-absent';
+                }
+
+                const taxiNumHtml = isTaxiMode()
+                    ? `<span class="taxi-badge-num moto-plate-text" dir="auto"><i class="fa-solid fa-taxi me-1.5"></i>N° Taxi : ${keepZero(driver.taxiNumber) || '---'}</span>`
+                    : '';
+
+                const platePrefix = 'Matricule';
+                const plateIcon = isTaxiMode() ? 'fa-solid fa-car' : 'fa-solid fa-motorcycle';
+
+                return `
+                    <div class="driver-card p-3 p-sm-4 ps-4">
+                        <div class="status-strip ${stripClass}"></div>
+                        <div class="d-flex justify-content-between align-items-start mb-2 gap-2">
+                            <div>
+                                <h6 class="fw-bold mb-1.5 fs-5 text-dark" dir="auto">${driver.name}</h6>
+                                <div class="d-flex flex-wrap gap-1.5">
+                                    ${taxiNumHtml}
+                                    <span class="moto-number-plate moto-plate-text" dir="auto"><i class="${plateIcon} me-1.5"></i>${platePrefix} : ${driver.motoPlate}</span>
+                                </div>
+                            </div>
+                            ${statusBadge}
+                        </div>
+
+                        <div class="location-pill my-3 d-flex align-items-center">
+                            <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-danger-subtle text-danger me-2.5 flex-shrink-0" style="width: 34px; height: 34px;">
+                                <i class="fa-solid fa-location-dot"></i>
+                            </span>
+                            <div>
+                                <small class="text-muted d-block fw-medium" style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.03em;">Quartier actuel</small>
+                                <span class="fw-bold text-dark">${driver.quartier}</span>
+                            </div>
+                        </div>
+
+                        <div class="row g-2">
+                            <div class="col-7">
+                                <button class="btn btn-whatsapp w-100 rounded-3" style="padding-top: 10px; padding-bottom: 10px;" onclick="handleClientContact('${driver.id}', 'request')">
+                                    <i class="fa-solid fa-paper-plane me-1.5"></i>Commander
+                                </button>
+                            </div>
+                            <div class="col-5">
+                                <button class="btn btn-call w-100 rounded-3" style="padding-top: 10px; padding-bottom: 10px;" onclick="handleClientContact('${driver.id}', 'call')">
+                                    <i class="fa-solid fa-phone me-1.5"></i>Appeler
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function handleClientContact(driverId, type) {
+            const driver = getDrivers().find(d => d.id === driverId);
+            if (!driver) return;
+
+            if (driver.status === 'occupe' || driver.status === 'absent') {
+                const label = driver.status === 'occupe' ? 'Occupé' : 'Absent';
+                const taxiPart = isTaxiMode() && driver.taxiNumber ? ` • N° Taxi : ${driver.taxiNumber}` : '';
+                Swal.fire({
+                    icon: 'warning',
+                    title: `Chauffeur ${label}`,
+                    text: `Désolé, le chauffeur ${driver.name}${taxiPart} (Matricule : ${driver.motoPlate}) est actuellement ${label.toLowerCase()}. Veuillez choisir un chauffeur disponible.`,
+                    confirmButtonColor: '#C2410C',
+                    confirmButtonText: 'Compris'
+                });
+                return;
+            }
+
+            if (type === 'call') {
+                window.location.href = `tel:+${toInternationalDigits(driver.phone)}`;
+            } else if (type === 'request') {
+                openBookingModal(driver);
+            }
+        }
+
+        function openBookingModal(driver) {
+            closeAllAutocompleteLists();
+            document.getElementById('booking-driver-id').value = driver.id;
+            document.getElementById('modal-driver-name').textContent = driver.name;
+            document.getElementById('modal-driver-quartier').textContent = driver.quartier;
+            document.getElementById('modal-driver-plate').textContent = `Matricule : ${driver.motoPlate}`;
+
+            const taxiBadge = document.getElementById('modal-driver-taxi-num');
+            if (taxiBadge) {
+                if (isTaxiMode()) {
+                    taxiBadge.style.display = 'inline-flex';
+                    taxiBadge.textContent = `N° Taxi : ${keepZero(driver.taxiNumber) || '---'}`;
+                } else {
+                    taxiBadge.style.display = 'none';
+                }
+            }
+
+            const filterVal = document.getElementById('client-quartier-filter').value.trim();
+            document.getElementById('book-from').value = filterVal || driver.quartier;
+
+            const modal = new bootstrap.Modal(document.getElementById('bookingModal'));
+            modal.show();
+        }
+
+        async function sendBookingToDriverSpace(e) {
+            e.preventDefault();
+            closeAllAutocompleteLists();
+            const driverId = keepZero(document.getElementById('booking-driver-id').value);
+            const driver = getDrivers().find(d => d.id === driverId);
+            if (!driver) return;
+
+            const clientName = document.getElementById('book-client-name').value.trim();
+            const clientPhone = keepZero(document.getElementById('book-client-phone').value);
+            const fromLoc = document.getElementById('book-from').value.trim();
+            const toLoc = document.getElementById('book-to').value.trim();
+            const price = keepZero(document.getElementById('book-price').value);
+            const arrivalTime = parseInt(document.getElementById('book-time').value, 10);
+            const details = document.getElementById('book-details').value.trim();
+
+            if (!clientPhone) {
+                Swal.fire('Numéro requis', 'Veuillez saisir votre numéro de téléphone.', 'warning');
+                return;
+            }
+
+            if (arrivalTime > 30) {
+                Swal.fire('Erreur', 'Le délai d’arrivée ne doit pas dépasser 30 minutes.', 'error');
+                return;
+            }
+
+            const submitBtn = document.getElementById('booking-submit-btn');
+            setButtonLoading(submitBtn, true, 'Envoi de la demande...');
+            openBlockingLoader(
+                'Envoi de la demande en cours...',
+                `Transmission de votre demande à ${driver.name}. Veuillez patienter quelques instants.`
+            );
+
+            try {
+                const newRequest = normalizeClientRequest({
+                    id: 'req_' + Date.now(),
+                    serviceType: currentServiceMode,
+                    driverId: driver.id,
+                    driverName: driver.name,
+                    taxiNumber: driver.taxiNumber || '',
+                    motoPlate: driver.motoPlate,
+                    clientName,
+                    clientPhone,
+                    fromLoc,
+                    toLoc,
+                    price,
+                    arrivalTime: String(arrivalTime),
+                    details,
+                    status: 'en_attente',
+                    replyType: '',
+                    replyPrice: '',
+                    replyTime: '',
+                    replyMessage: '',
+                    createdAt: new Date().toLocaleString('fr-FR'),
+                    repliedAt: ''
+                });
+
+                const currentReqs = getRequests();
+                currentReqs.unshift(newRequest);
+                saveRequestsLocal(currentReqs);
+
+                if (isCloudConfigured()) {
+                    try {
+                        const cloudRes = await apiCall(
+                            {
+                                action: 'addRequest',
+                                serviceType: currentServiceMode,
+                                request: newRequest
+                            },
+                            'Envoi de la demande au chauffeur...'
+                        );
+                        if (cloudRes && Array.isArray(cloudRes.requests)) {
+                            saveRequestsLocal(
+                                cloudRes.requests.filter(r => !r.serviceType || r.serviceType === currentServiceMode)
+                            );
+                        }
+                    } catch (err) {
+                        console.error('Add request cloud error:', err);
+                    }
+                }
+
+                closeBlockingLoader();
+                setButtonLoading(submitBtn, false);
+
+                const modalInstance = bootstrap.Modal.getInstance(document.getElementById('bookingModal'));
+                if (modalInstance) modalInstance.hide();
+                document.getElementById('booking-form').reset();
+
+                await Swal.fire({
+                    icon: 'success',
+                    title: 'Demande envoyée au chauffeur !',
+                    text: `Votre demande est visible directement dans l'Espace Chauffeur de ${driver.name}. Il pourra vous répondre sur WhatsApp.`,
+                    confirmButtonColor: '#C2410C',
+                    confirmButtonText: 'Parfait'
+                });
+            } finally {
+                closeBlockingLoader();
+                setButtonLoading(submitBtn, false);
+            }
+        }
+
+        // ============================================================
+        // 5. ESPACE CHAUFFEUR : AUTH, PANEL & RÉPONSE WHATSAPP CLIENT
+        // ============================================================
+        function toggleDriverAuthTab(tab) {
+            closeAllAutocompleteLists();
+            if (tab === 'login') {
+                document.getElementById('tab-login-btn').classList.add('active');
+                document.getElementById('tab-register-btn').classList.remove('active');
+                document.getElementById('driver-login-form').style.display = 'block';
+                document.getElementById('driver-register-form').style.display = 'none';
+            } else {
+                document.getElementById('tab-register-btn').classList.add('active');
+                document.getElementById('tab-login-btn').classList.remove('active');
+                document.getElementById('driver-register-form').style.display = 'block';
+                document.getElementById('driver-login-form').style.display = 'none';
+            }
+        }
+
+        async function handleDriverRegister(e) {
+            e.preventDefault();
+            closeAllAutocompleteLists();
+            unlockAudioContext();
+
+            const name = document.getElementById('reg-name').value.trim();
+            const taxiNumber = isTaxiMode() ? sanitizeMotoPlate(document.getElementById('reg-taxi-number').value) : '';
+            const motoPlate = sanitizeMotoPlate(document.getElementById('reg-plate').value);
+            const phone = keepZero(document.getElementById('reg-phone').value);
+            const quartier = document.getElementById('reg-quartier').value.trim();
+            const password = keepZero(document.getElementById('reg-password').value);
+
+            if (isTaxiMode() && !taxiNumber) {
+                Swal.fire('Numéro de taxi requis', 'Veuillez saisir le numéro de votre taxi.', 'warning');
+                return;
+            }
+
+            if (!motoPlate) {
+                Swal.fire('Matricule requis', 'Veuillez saisir le matricule de votre véhicule.', 'warning');
+                return;
+            }
+
+            if (!phone) {
+                Swal.fire('Numéro invalide', 'Veuillez saisir un numéro de téléphone valide.', 'warning');
+                return;
+            }
+
+            const drivers = getDrivers();
+            const phoneIntl = toInternationalDigits(phone);
+            if (drivers.some(d => toInternationalDigits(d.phone) === phoneIntl || keepZero(d.phone) === phone)) {
+                Swal.fire('Compte existant', 'Ce numéro de téléphone est déjà enregistré.', 'warning');
+                return;
+            }
+
+            openBlockingLoader('Création du compte...', 'Enregistrement de votre profil en cours...');
+            try {
+                const newDriver = {
+                    id: `drv_${currentServiceMode}_` + Date.now(),
+                    serviceType: currentServiceMode,
+                    name,
+                    phone,
+                    taxiNumber,
+                    motoPlate,
+                    password,
+                    quartier,
+                    status: 'disponible',
+                    isOnline: true,
+                    blockedUntil: null
+                };
+
+                drivers.push(newDriver);
+                await saveDrivers(drivers, 'Enregistrement du chauffeur...');
+                localStorage.setItem(getStorageKeys().CURRENT_DRIVER, newDriver.id);
+                isFirstPendingCheck = true;
+
+                closeBlockingLoader();
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Inscription réussie !',
+                    text: `Vous êtes connecté. Votre ${getVehicleWord(false)} est actif sur l’application.`,
+                    timer: 2000,
+                    showConfirmButton: false
+                });
+
+                document.getElementById('driver-register-form').reset();
+                checkDriverSession();
+            } finally {
+                closeBlockingLoader();
+            }
+        }
+
+        async function handleDriverLogin(e) {
+            e.preventDefault();
+            closeAllAutocompleteLists();
+            unlockAudioContext();
+
+            const rawPhone = keepZero(document.getElementById('login-phone').value);
+            const phoneIntl = toInternationalDigits(rawPhone);
+            const password = keepZero(document.getElementById('login-password').value);
+
+            const drivers = getDrivers();
+            const driverIndex = drivers.findIndex(d =>
+                (keepZero(d.phone) === rawPhone || toInternationalDigits(d.phone) === phoneIntl) &&
+                keepZero(d.password) === password
+            );
+
+            if (driverIndex === -1) {
+                Swal.fire('Erreur de connexion', 'Numéro de téléphone ou mot de passe incorrect.', 'error');
+                return;
+            }
+
+            const driver = drivers[driverIndex];
+
+            if (isDriverBlocked(driver)) {
+                const dateStr = new Date(driver.blockedUntil).toLocaleString('fr-FR');
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Compte suspendu',
+                    text: `Votre compte a été temporairement bloqué par l'administration jusqu'au ${dateStr}.`
+                });
+                return;
+            }
+
+            openBlockingLoader('Connexion en cours...', `Activation de votre ${getVehicleWord(false)}...`);
+            try {
+                drivers[driverIndex].isOnline = true;
+                await saveDrivers(drivers, 'Activation de votre statut en ligne...');
+                localStorage.setItem(getStorageKeys().CURRENT_DRIVER, driver.id);
+                isFirstPendingCheck = true;
+
+                closeBlockingLoader();
+                Swal.fire({
+                    icon: 'success',
+                    title: `Bienvenue ${driver.name}`,
+                    text: `Votre ${getVehicleWord(false)} est maintenant en ligne !`,
+                    timer: 1500,
+                    showConfirmButton: false
+                });
+
+                checkDriverSession();
+            } finally {
+                closeBlockingLoader();
+            }
+        }
+
+        function checkDriverSession() {
+            const keys = getStorageKeys();
+            const currentId = localStorage.getItem(keys.CURRENT_DRIVER);
+            const authBox = document.getElementById('driver-auth-box');
+            const dashBox = document.getElementById('driver-dashboard-box');
+
+            if (!currentId) {
+                stopUnansweredReminder();
+                authBox.style.display = 'block';
+                dashBox.style.display = 'none';
+                isFirstPendingCheck = true;
+                lastKnownPendingIds = new Set();
+                return;
+            }
+
+            const drivers = getDrivers();
+            const driver = drivers.find(d => d.id === currentId);
+
+            if (!driver || isDriverBlocked(driver)) {
+                stopUnansweredReminder();
+                localStorage.removeItem(keys.CURRENT_DRIVER);
+                authBox.style.display = 'block';
+                dashBox.style.display = 'none';
+                return;
+            }
+
+            authBox.style.display = 'none';
+            dashBox.style.display = 'block';
+
+            document.getElementById('dash-driver-name').textContent = driver.name;
+            document.getElementById('dash-moto-plate').textContent = `Matricule : ${driver.motoPlate}`;
+            document.getElementById('dash-plate-input').value = driver.motoPlate === 'À définir' ? '' : driver.motoPlate;
+            document.getElementById('dash-driver-phone').textContent = keepZero(driver.phone);
+            document.getElementById('dash-quartier-input').value = driver.quartier;
+
+            const taxiBadge = document.getElementById('dash-taxi-num-badge');
+            const taxiInput = document.getElementById('dash-taxi-number-input');
+            if (isTaxiMode()) {
+                if (taxiBadge) {
+                    taxiBadge.style.display = 'inline-flex';
+                    taxiBadge.innerHTML = `<i class="fa-solid fa-taxi me-1"></i>N° Taxi : ${keepZero(driver.taxiNumber) || '---'}`;
+                }
+                if (taxiInput) {
+                    taxiInput.value = keepZero(driver.taxiNumber);
+                }
+            } else if (taxiBadge) {
+                taxiBadge.style.display = 'none';
+            }
+
+            highlightDriverStatusButton(driver.status);
+            renderDriverRequests();
+        }
+
+        function renderDriverRequests() {
+            const listEl = document.getElementById('driver-requests-list');
+            const badgeEl = document.getElementById('driver-pending-badge');
+            if (!listEl || !badgeEl) return;
+
+            const currentId = localStorage.getItem(getStorageKeys().CURRENT_DRIVER);
+            if (!currentId) {
+                stopUnansweredReminder();
+                listEl.innerHTML = '';
+                badgeEl.textContent = '0 en attente';
+                return;
+            }
+
+            const myRequests = getRequests().filter(r => r.driverId === currentId);
+            checkNewDriverRequestsSound(myRequests);
+
+            const pendingCount = myRequests.filter(r => r.status !== 'repondu').length;
+            badgeEl.textContent = `${pendingCount} en attente`;
+
+            if (myRequests.length === 0) {
+                listEl.innerHTML = `
+                    <div class="text-center text-muted py-4 small">
+                        <i class="fa-regular fa-inbox fs-3 d-block mb-2 opacity-50"></i>
+                        Aucune demande client pour le moment.
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = myRequests.map(req => {
+                const isReplied = req.status === 'repondu';
+                const statusBadge = isReplied
+                    ? `<span class="badge rounded-pill bg-success-subtle text-success border border-success"><i class="fa-solid fa-check me-1"></i>Répondu (${req.replyType || 'WhatsApp'})</span>`
+                    : `<span class="badge rounded-pill bg-warning-subtle text-warning-emphasis border border-warning"><i class="fa-solid fa-clock me-1"></i>Nouvelle demande</span>`;
+
+                return `
+                    <div class="request-card">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                            <div>
+                                <div class="fw-bold text-dark fs-6" dir="auto">${req.clientName} <span class="badge bg-light text-dark border ms-1">${keepZero(req.clientPhone)}</span></div>
+                                <small class="text-muted">${req.createdAt || ''}</small>
+                            </div>
+                            ${statusBadge}
+                        </div>
+
+                        <div class="bg-light rounded-3 p-2.5 mb-2 small" dir="auto">
+                            <div><i class="fa-solid fa-circle-dot text-success me-1"></i><strong>Départ :</strong> ${req.fromLoc}</div>
+                            <div><i class="fa-solid fa-location-pin text-danger me-1"></i><strong>Destination :</strong> ${req.toLoc}</div>
+                            <div class="mt-1">
+                                <span class="fw-bold text-dark"><i class="fa-solid fa-coins text-warning me-1"></i>${req.price} DH</span>
+                                <span class="mx-2 text-muted">•</span>
+                                <span class="fw-semibold text-secondary"><i class="fa-solid fa-stopwatch me-1"></i>Max ${req.arrivalTime} min</span>
+                            </div>
+                            ${req.details ? `<div class="text-muted mt-1"><i class="fa-regular fa-note-sticky me-1"></i>${req.details}</div>` : ''}
+                        </div>
+
+                        ${isReplied && req.replyMessage ? `
+                            <div class="alert alert-success py-2 px-3 rounded-3 small mb-2" dir="auto">
+                                <strong>Votre réponse :</strong> ${req.replyMessage}
+                                ${req.replyPrice ? ` • <strong>${req.replyPrice} DH</strong>` : ''}
+                                ${req.replyTime ? ` • <strong>${req.replyTime} min</strong>` : ''}
+                            </div>
+                        ` : ''}
+
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-whatsapp btn-sm flex-fill rounded-3 py-2" onclick="openDriverReplyModal('${req.id}')">
+                                <i class="fa-brands fa-whatsapp me-1"></i>${isReplied ? 'Renvoyer réponse WhatsApp' : 'Répondre sur WhatsApp'}
+                            </button>
+                            <a href="tel:+${toInternationalDigits(req.clientPhone)}" class="btn btn-outline-primary btn-sm rounded-3 px-3 d-inline-flex align-items-center" title="Appeler le client">
+                                <i class="fa-solid fa-phone"></i>
+                            </a>
+                            ${isReplied ? `
+                                <button type="button" class="btn btn-outline-danger btn-sm rounded-3 px-3 d-inline-flex align-items-center" onclick="deleteDriverRequest('${req.id}')" title="Supprimer la demande traitée">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function deleteDriverRequest(requestId) {
+            Swal.fire({
+                title: 'Supprimer cette demande ?',
+                text: 'La demande traitée sera retirée de votre liste.',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                confirmButtonText: 'Oui, supprimer',
+                cancelButtonText: 'Annuler'
+            }).then(async (result) => {
+                if (!result.isConfirmed) return;
+
+                openBlockingLoader('Suppression en cours...', 'Suppression de la demande...');
+                try {
+                    const cleanId = keepZero(requestId);
+                    const remaining = getRequests().filter(item => keepZero(item.id) !== cleanId);
+                    saveRequestsLocal(remaining);
+
+                    if (isCloudConfigured()) {
+                        try {
+                            const cloudRes = await apiCall({
+                                action: 'deleteRequest',
+                                serviceType: currentServiceMode,
+                                requestId: cleanId
+                            }, 'Suppression de la demande...');
+                            if (cloudRes && Array.isArray(cloudRes.requests)) {
+                                saveRequestsLocal(
+                                    cloudRes.requests.filter(r => !r.serviceType || r.serviceType === currentServiceMode)
+                                );
+                            }
+                        } catch (err) {
+                            console.error('Delete request cloud error:', err);
+                        }
+                    }
+
+                    closeBlockingLoader();
+                    Swal.fire({
+                        toast: true,
+                        position: 'top-end',
+                        icon: 'success',
+                        title: 'Demande supprimée',
+                        showConfirmButton: false,
+                        timer: 1400
+                    });
+                } finally {
+                    closeBlockingLoader();
+                }
+            });
+        }
+
+        function openDriverReplyModal(requestId) {
+            closeAllAutocompleteLists();
+            const req = getRequests().find(r => r.id === requestId);
+            if (!req) return;
+
+            document.getElementById('reply-request-id').value = req.id;
+            document.getElementById('reply-client-summary').textContent = `${req.clientName} • Tél : ${keepZero(req.clientPhone)}`;
+            document.getElementById('reply-trip-summary').textContent = `${req.fromLoc} → ${req.toLoc} • Proposé : ${req.price} DH (${req.arrivalTime} min)`;
+
+            const decisionEl = document.getElementById('reply-decision');
+            const msgEl = document.getElementById('reply-message');
+            decisionEl.value = req.replyType || 'accepte';
+            document.getElementById('reply-price').value = req.replyPrice || req.price;
+            document.getElementById('reply-time').value = req.replyTime || req.arrivalTime;
+            msgEl.value = req.replyMessage || '';
+            msgEl.dataset.auto = req.replyMessage ? 'false' : 'true';
+
+            onReplyDecisionChange(!req.replyMessage);
+            new bootstrap.Modal(document.getElementById('driverReplyModal')).show();
+        }
+
+        function onReplyDecisionChange(forceUpdate = false) {
+            const decision = document.getElementById('reply-decision').value;
+            const msgEl = document.getElementById('reply-message');
+            const priceVal = document.getElementById('reply-price').value.trim();
+            const timeVal = document.getElementById('reply-time').value.trim();
+
+            if (!forceUpdate && msgEl.dataset.auto === 'false') {
+                return;
+            }
+
+            const pricePart = priceVal ? `${priceVal} DH` : 'le prix convenu';
+            const timePart = timeVal ? `${timeVal} min` : 'quelques minutes';
+
+            if (decision === 'accepte') {
+                msgEl.value = `Bonjour, j'accepte votre course à ${pricePart} et j'arrive dans environ ${timePart}.`;
+            } else if (decision === 'negocie') {
+                msgEl.value = `Bonjour, je peux faire la course à ${pricePart} avec une arrivée dans ${timePart}. Ça vous convient ?`;
+            } else {
+                msgEl.value = `Bonjour, désolé je ne peux pas assurer cette course pour le moment${timeVal ? ` (délai : ${timePart})` : ''}.`;
+            }
+            msgEl.dataset.auto = 'true';
+        }
+
+        function initDriverReplyAutoMessage() {
+            const priceInput = document.getElementById('reply-price');
+            const timeInput = document.getElementById('reply-time');
+            const msgInput = document.getElementById('reply-message');
+
+            if (priceInput) {
+                priceInput.addEventListener('input', () => onReplyDecisionChange(false));
+                priceInput.addEventListener('change', () => onReplyDecisionChange(false));
+            }
+            if (timeInput) {
+                timeInput.addEventListener('input', () => onReplyDecisionChange(false));
+                timeInput.addEventListener('change', () => onReplyDecisionChange(false));
+            }
+            if (msgInput) {
+                msgInput.addEventListener('input', () => {
+                    msgInput.dataset.auto = 'false';
+                });
+            }
+        }
+
+        async function submitDriverReplyToWhatsApp(e) {
+            e.preventDefault();
+            const requestId = keepZero(document.getElementById('reply-request-id').value);
+            const req = getRequests().find(r => r.id === requestId);
+            if (!req) return;
+
+            const replyBtn = document.getElementById('reply-submit-btn');
+            setButtonLoading(replyBtn, true, 'Préparation WhatsApp...');
+            openBlockingLoader('Enregistrement de la réponse...', 'Préparation de votre message WhatsApp...');
+
+            try {
+                const currentId = localStorage.getItem(getStorageKeys().CURRENT_DRIVER);
+                const driver = getDrivers().find(d => d.id === (currentId || req.driverId));
+
+                const replyType = document.getElementById('reply-decision').value;
+                const replyPrice = keepZero(document.getElementById('reply-price').value);
+                const replyTime = keepZero(document.getElementById('reply-time').value);
+                const replyMessage = document.getElementById('reply-message').value.trim();
+
+                const replyPayload = {
+                    replyType,
+                    replyPrice,
+                    replyTime,
+                    replyMessage
+                };
+
+                const updatedLocal = getRequests().map(item => {
+                    if (item.id === requestId) {
+                        return {
+                            ...item,
+                            status: 'repondu',
+                            replyType,
+                            replyPrice,
+                            replyTime,
+                            replyMessage,
+                            repliedAt: new Date().toLocaleString('fr-FR')
+                        };
+                    }
+                    return item;
+                });
+                saveRequestsLocal(updatedLocal);
+
+                if (isCloudConfigured()) {
+                    try {
+                        const cloudRes = await apiCall({
+                            action: 'replyRequest',
+                            serviceType: currentServiceMode,
+                            requestId,
+                            reply: replyPayload
+                        }, 'Enregistrement de la réponse...');
+                        if (cloudRes && Array.isArray(cloudRes.requests)) {
+                            saveRequestsLocal(
+                                cloudRes.requests.filter(r => !r.serviceType || r.serviceType === currentServiceMode)
+                            );
+                        }
+                    } catch (err) {
+                        console.error('Reply cloud error:', err);
+                    }
+                }
+
+                const decisionLabel = replyType === 'accepte'
+                    ? '✅ COURSE ACCEPTÉE'
+                    : replyType === 'negocie'
+                        ? '💬 PROPOSITION / NÉGOCIATION'
+                        : '❌ COURSE REFUSÉE';
+
+                const driverName = driver ? driver.name : (req.driverName || 'Chauffeur');
+                const taxiNum = driver ? keepZero(driver.taxiNumber) : keepZero(req.taxiNumber);
+                const motoPlate = driver ? driver.motoPlate : (req.motoPlate || '');
+
+                const vehicleParts = [];
+                if (isTaxiMode() && taxiNum) vehicleParts.push(`N° Taxi : ${taxiNum}`);
+                if (motoPlate) vehicleParts.push(`Matricule : ${motoPlate}`);
+                const vehicleSummary = vehicleParts.length > 0 ? ` (${vehicleParts.join(' • ')})` : '';
+
+                const lines = [
+                    `🚕 *RÉPONSE ${getServiceLabel().toUpperCase()} MARRAKECH*`,
+                    `━━━━━━━━━━━━━━━━━━━━`,
+                    `${decisionLabel}`,
+                    `👨‍✈️ *Chauffeur :* ${driverName}${vehicleSummary}`,
+                    `📍 *Trajet :* ${req.fromLoc} → ${req.toLoc}`
+                ];
+
+                if (replyPrice) lines.push(`💰 *Prix :* ${replyPrice} DH`);
+                if (replyTime) lines.push(`⏱️ *Arrivée estimée :* ${replyTime} min`);
+                lines.push(`📝 *Message :* ${replyMessage}`);
+
+                const waUrl = `https://wa.me/${toInternationalDigits(req.clientPhone)}?text=${encodeURIComponent(lines.join('\n'))}`;
+
+                closeBlockingLoader();
+                setButtonLoading(replyBtn, false);
+                bootstrap.Modal.getInstance(document.getElementById('driverReplyModal')).hide();
+                window.open(waUrl, '_blank');
+            } finally {
+                closeBlockingLoader();
+                setButtonLoading(replyBtn, false);
+            }
+        }
+
+        function highlightDriverStatusButton(status) {
+            const btnDisp = document.getElementById('btn-status-disponible');
+            const btnOcc = document.getElementById('btn-status-occupe');
+            const btnAbs = document.getElementById('btn-status-absent');
+
+            btnDisp.className = 'btn btn-outline-success w-100';
+            btnOcc.className = 'btn btn-outline-warning w-100';
+            btnAbs.className = 'btn btn-outline-danger w-100';
+
+            if (status === 'disponible') btnDisp.className = 'btn btn-success w-100 text-white shadow-sm';
+            if (status === 'occupe') btnOcc.className = 'btn btn-warning w-100 text-dark shadow-sm';
+            if (status === 'absent') btnAbs.className = 'btn btn-danger w-100 text-white shadow-sm';
+        }
+
+        async function updateDriverStatus(newStatus) {
+            unlockAudioContext();
+            const currentId = localStorage.getItem(getStorageKeys().CURRENT_DRIVER);
+            const drivers = getDrivers();
+            const idx = drivers.findIndex(d => d.id === currentId);
+            if (idx === -1) return;
+
+            drivers[idx].status = newStatus;
+            drivers[idx].isOnline = true;
+            highlightDriverStatusButton(newStatus);
+            await saveDrivers(drivers, 'Mise à jour du statut...');
+
+            const labels = { disponible: 'Disponible', occupe: 'Occupé', absent: 'Absent' };
+            Swal.fire({
+                toast: true,
+                position: 'top-end',
+                icon: 'success',
+                title: `Statut : ${labels[newStatus]}`,
+                showConfirmButton: false,
+                timer: 1500
+            });
+        }
+
+        async function updateDriverTaxiNumber() {
+            const newTaxiNum = sanitizeMotoPlate(document.getElementById('dash-taxi-number-input').value);
+            if (!newTaxiNum) {
+                Swal.fire('Attention', 'Veuillez saisir un numéro de taxi valide.', 'warning');
+                return;
+            }
+
+            const currentId = localStorage.getItem(getStorageKeys().CURRENT_DRIVER);
+            const drivers = getDrivers();
+            const idx = drivers.findIndex(d => d.id === currentId);
+            if (idx === -1) return;
+
+            drivers[idx].taxiNumber = newTaxiNum;
+            const badge = document.getElementById('dash-taxi-num-badge');
+            if (badge) {
+                badge.innerHTML = `<i class="fa-solid fa-taxi me-1"></i>N° Taxi : ${newTaxiNum}`;
+            }
+            await saveDrivers(drivers, 'Mise à jour du numéro de taxi...');
+
+            Swal.fire({
+                toast: true,
+                position: 'top-end',
+                icon: 'success',
+                title: `N° Taxi mis à jour : ${newTaxiNum}`,
+                showConfirmButton: false,
+                timer: 1800
+            });
+        }
+
+        async function updateDriverMotoPlate() {
+            const newPlate = sanitizeMotoPlate(document.getElementById('dash-plate-input').value);
+            if (!newPlate) {
+                Swal.fire('Attention', 'Veuillez saisir un matricule valide (lettres ou chiffres).', 'warning');
+                return;
+            }
+
+            const currentId = localStorage.getItem(getStorageKeys().CURRENT_DRIVER);
+            const drivers = getDrivers();
+            const idx = drivers.findIndex(d => d.id === currentId);
+            if (idx === -1) return;
+
+            drivers[idx].motoPlate = newPlate;
+            document.getElementById('dash-moto-plate').textContent = `Matricule : ${newPlate}`;
+            await saveDrivers(drivers, 'Mise à jour du matricule...');
+
+            Swal.fire({
+                toast: true,
+                position: 'top-end',
+                icon: 'success',
+                title: `Matricule mis à jour : ${newPlate}`,
+                showConfirmButton: false,
+                timer: 1800
+            });
+        }
+
+        async function updateDriverQuartier() {
+            closeAllAutocompleteLists();
+            const newQuartier = document.getElementById('dash-quartier-input').value.trim();
+            if (!newQuartier) {
+                Swal.fire('Attention', 'Veuillez saisir ou sélectionner un quartier.', 'warning');
+                return;
+            }
+
+            const currentId = localStorage.getItem(getStorageKeys().CURRENT_DRIVER);
+            const drivers = getDrivers();
+            const idx = drivers.findIndex(d => d.id === currentId);
+            if (idx === -1) return;
+
+            drivers[idx].quartier = newQuartier;
+            await saveDrivers(drivers, 'Mise à jour du quartier...');
+
+            Swal.fire({
+                toast: true,
+                position: 'top-end',
+                icon: 'success',
+                title: `Position mise à jour : ${newQuartier}`,
+                showConfirmButton: false,
+                timer: 1800
+            });
+        }
+
+        async function handleDriverLogout() {
+            closeAllAutocompleteLists();
+            stopUnansweredReminder();
+            openBlockingLoader('Déconnexion en cours...', `Mise hors ligne de votre ${getVehicleWord(false)}...`);
+            try {
+                const keys = getStorageKeys();
+                const currentId = localStorage.getItem(keys.CURRENT_DRIVER);
+                const drivers = getDrivers();
+                const idx = drivers.findIndex(d => d.id === currentId);
+                if (idx !== -1) {
+                    drivers[idx].isOnline = false;
+                    await saveDrivers(drivers, 'Déconnexion...');
+                }
+                localStorage.removeItem(keys.CURRENT_DRIVER);
+                isFirstPendingCheck = true;
+                lastKnownPendingIds = new Set();
+                checkDriverSession();
+                closeBlockingLoader();
+                Swal.fire({
+                    icon: 'info',
+                    title: 'Déconnecté',
+                    text: `Vous n’êtes plus visible sur la liste des ${getVehicleWord(true)} disponibles.`,
+                    timer: 1500,
+                    showConfirmButton: false
+                });
+            } finally {
+                closeBlockingLoader();
+            }
+        }
+
+        // ============================================================
+        // 6. RÉCLAMATIONS CLIENTS
+        // ============================================================
+        async function submitReclamation(e) {
+            e.preventDefault();
+            const recBtn = document.getElementById('rec-submit-btn');
+            setButtonLoading(recBtn, true, 'Envoi en cours...');
+            openBlockingLoader('Envoi de la réclamation...', 'Transmission à l’administration en cours...');
+
+            try {
+                const newRec = {
+                    id: 'rec_' + Date.now(),
+                    serviceType: currentServiceMode,
+                    clientName: document.getElementById('rec-client-name').value.trim(),
+                    clientPhone: keepZero(document.getElementById('rec-client-phone').value),
+                    motoInfo: sanitizeMotoPlate(document.getElementById('rec-moto-info').value),
+                    message: document.getElementById('rec-message').value.trim(),
+                    date: new Date().toLocaleString('fr-FR')
+                };
+
+                const recs = getReclamations();
+                recs.unshift(newRec);
+                await saveReclamations(recs, newRec, 'Envoi de la réclamation...');
+
+                closeBlockingLoader();
+                setButtonLoading(recBtn, false);
+                document.getElementById('reclamation-form').reset();
+
+                await Swal.fire({
+                    icon: 'success',
+                    title: 'Réclamation envoyée',
+                    text: `Votre réclamation a bien été transmise à l’administration de ${getServiceLabel()}.`,
+                    confirmButtonColor: '#C2410C'
+                });
+                switchView('client-view');
+            } finally {
+                closeBlockingLoader();
+                setButtonLoading(recBtn, false);
+            }
+        }
+
+        // ============================================================
+        // 7. PANNEAU ADMINISTRATION (MOT DE PASSE : "Seddik")
+        // ============================================================
+        function promptAdminLogin() {
+            const offcanvasEl = document.getElementById('mainMenu');
+            const offcanvas = bootstrap.Offcanvas.getInstance(offcanvasEl);
+            if (offcanvas) offcanvas.hide();
+
+            Swal.fire({
+                title: 'Accès Administration',
+                input: 'password',
+                inputLabel: 'Entrez le mot de passe administrateur',
+                inputPlaceholder: 'Mot de passe...',
+                showCancelButton: true,
+                confirmButtonText: 'Accéder',
+                cancelButtonText: 'Annuler',
+                confirmButtonColor: '#0F172A'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    if (result.value === 'Seddik') {
+                        switchView('admin-view');
+                    } else {
+                        Swal.fire('Accès refusé', 'Mot de passe administrateur incorrect.', 'error');
+                    }
+                }
+            });
+        }
+
+        function switchAdminTab(tab) {
+            if (tab === 'drivers') {
+                document.getElementById('admin-tab-drivers').classList.add('active');
+                document.getElementById('admin-tab-reclamations').classList.remove('active');
+                document.getElementById('admin-drivers-panel').style.display = 'block';
+                document.getElementById('admin-reclamations-panel').style.display = 'none';
+            } else {
+                document.getElementById('admin-tab-reclamations').classList.add('active');
+                document.getElementById('admin-tab-drivers').classList.remove('active');
+                document.getElementById('admin-reclamations-panel').style.display = 'block';
+                document.getElementById('admin-drivers-panel').style.display = 'none';
+            }
+        }
+
+        function clearAdminDriverSearch() {
+            const searchInput = document.getElementById('admin-driver-search');
+            if (searchInput) {
+                searchInput.value = '';
+                searchInput.focus();
+            }
+            renderAdminPanel();
+        }
+
+        function replyReclamationWhatsApp(recId) {
+            const rec = getReclamations().find(r => r.id === recId);
+            if (!rec) return;
+
+            const waNumber = toInternationalDigits(rec.clientPhone);
+            const msg = `Bonjour *${rec.clientName}*,\nNous faisons suite à votre réclamation concernant *${rec.motoInfo}* sur *${getServiceLabel()} Marrakech*.\nComment pouvons-nous vous aider ?`;
+            const waUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(msg)}`;
+            window.open(waUrl, '_blank');
+        }
+
+        function renderAdminPanel() {
+            const drivers = getDrivers();
+            const recs = getReclamations();
+            const allRequests = getRequests();
+
+            const pendingListByDriver = {};
+            const totalByDriver = {};
+
+            allRequests.forEach(req => {
+                const dId = keepZero(req.driverId);
+                if (!dId) return;
+                totalByDriver[dId] = (totalByDriver[dId] || 0) + 1;
+                if (keepZero(req.status) !== 'repondu') {
+                    if (!pendingListByDriver[dId]) pendingListByDriver[dId] = [];
+                    pendingListByDriver[dId].push(req);
+                }
+            });
+
+            const searchInput = document.getElementById('admin-driver-search');
+            const query = searchInput ? searchInput.value.trim().toLowerCase() : '';
+            const queryDigits = query.replace(/\D/g, '');
+
+            const filteredDrivers = query
+                ? drivers.filter(d => {
+                    const nameMatch = keepZero(d.name).toLowerCase().includes(query);
+                    const taxiMatch = keepZero(d.taxiNumber).toLowerCase().includes(query);
+                    const plateMatch = sanitizeMotoPlate(d.motoPlate).toLowerCase().includes(query);
+                    const phoneRaw = keepZero(d.phone).toLowerCase();
+                    const phoneDigits = phoneRaw.replace(/\D/g, '');
+                    const phoneMatch = phoneRaw.includes(query) || (queryDigits.length > 0 && phoneDigits.includes(queryDigits));
+                    return nameMatch || taxiMatch || plateMatch || phoneMatch;
+                })
+                : drivers;
+
+            document.getElementById('admin-drivers-count').textContent = query
+                ? `${filteredDrivers.length}/${drivers.length}`
+                : drivers.length;
+            document.getElementById('admin-rec-count').textContent = recs.length;
+
+            const driversListEl = document.getElementById('admin-drivers-list');
+            if (filteredDrivers.length === 0) {
+                driversListEl.innerHTML = `
+                    <div class="text-center text-muted p-4 app-surface-card">
+                        <i class="fa-solid fa-magnifying-glass fs-4 d-block mb-2 opacity-50"></i>
+                        Aucun chauffeur trouvé pour "<strong>${query}</strong>" (nom, N° taxi, matricule ou téléphone).
+                    </div>
+                `;
+            } else {
+                driversListEl.innerHTML = filteredDrivers.map((d, idx) => {
+                    const blocked = isDriverBlocked(d);
+                    const phoneDisplay = keepZero(d.phone);
+                    const dId = keepZero(d.id);
+                    const pendingReqs = pendingListByDriver[dId] || [];
+                    const pendingCount = pendingReqs.length;
+                    const totalCount = totalByDriver[dId] || 0;
+                    const collapseId = `admin-pending-collapse-${idx}-${dId.replace(/[^a-zA-Z0-9_-]/g, '')}`;
+
+                    const taxiBadge = (isTaxiMode() || keepZero(d.taxiNumber))
+                        ? `<span class="badge bg-dark text-warning moto-plate-text" dir="auto"><i class="fa-solid fa-taxi me-1"></i>N° Taxi : ${keepZero(d.taxiNumber) || '---'}</span>`
+                        : '';
+
+                    const pendingBadge = pendingCount > 0
+                        ? `<span class="badge rounded-pill bg-warning text-dark border border-warning-subtle"><i class="fa-solid fa-clock me-1"></i>${pendingCount} en attente</span>`
+                        : `<span class="badge rounded-pill bg-light text-muted border"><i class="fa-regular fa-clock me-1"></i>0 en attente</span>`;
+
+                    const blockInfo = blocked
+                        ? `<span class="badge bg-danger rounded-pill">Bloqué jusqu'au ${new Date(d.blockedUntil).toLocaleString('fr-FR')}</span>`
+                        : `<span class="badge rounded-pill ${d.isOnline ? 'bg-success' : 'bg-secondary'}">${d.isOnline ? 'En ligne (' + d.status + ')' : 'Hors ligne'}</span>`;
+
+                    const pendingDetailsHtml = pendingCount > 0 ? `
+                        <div class="mt-2">
+                            <button class="btn btn-sm btn-outline-dark rounded-3 w-100 d-flex justify-content-between align-items-center py-2" type="button" data-bs-toggle="collapse" data-bs-target="#${collapseId}" aria-expanded="false" aria-controls="${collapseId}">
+                                <span class="fw-semibold"><i class="fa-solid fa-users-viewfinder text-warning me-1.5"></i>Clients en attente (${pendingCount})</span>
+                                <i class="fa-solid fa-chevron-down small"></i>
+                            </button>
+                            <div class="collapse mt-2" id="${collapseId}">
+                                <div class="d-flex flex-column gap-2">
+                                    ${pendingReqs.map(r => {
+                                        const cPhone = keepZero(r.clientPhone);
+                                        const cWaDigits = toInternationalDigits(cPhone);
+                                        return `
+                                            <div class="border rounded-3 p-2.5 bg-light small">
+                                                <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                                                    <div>
+                                                        <strong class="text-dark" dir="auto">${r.clientName || 'Client'}</strong>
+                                                        <span class="badge bg-white text-dark border ms-1">${cPhone || 'Sans tél'}</span>
+                                                    </div>
+                                                    <span class="text-muted" style="font-size: 0.72rem;">${r.createdAt || ''}</span>
+                                                </div>
+                                                <div dir="auto"><i class="fa-solid fa-route text-primary me-1"></i><strong>${r.fromLoc}</strong> → <strong>${r.toLoc}</strong></div>
+                                                <div class="mt-1">
+                                                    <span class="fw-bold text-dark">${r.price} DH</span>
+                                                    <span class="mx-1 text-muted">•</span>
+                                                    <span>Max ${r.arrivalTime} min</span>
+                                                </div>
+                                                ${r.details ? `<div class="text-muted mt-1" dir="auto"><i class="fa-regular fa-note-sticky me-1"></i>${r.details}</div>` : ''}
+                                                <div class="d-flex gap-2 mt-2">
+                                                    ${cPhone ? `
+                                                        <a href="tel:+${cWaDigits}" class="btn btn-xs btn-outline-primary py-1 px-2 rounded-2" style="font-size: 0.75rem;">
+                                                            <i class="fa-solid fa-phone me-1"></i>Appeler
+                                                        </a>
+                                                        <a href="https://wa.me/${cWaDigits}" target="_blank" rel="noopener noreferrer" class="btn btn-xs btn-success py-1 px-2 rounded-2" style="font-size: 0.75rem;">
+                                                            <i class="fa-brands fa-whatsapp me-1"></i>WhatsApp
+                                                        </a>
+                                                    ` : ''}
+                                                </div>
+                                            </div>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            </div>
+                        </div>
+                    ` : '';
+
+                    return `
+                        <div class="app-surface-card p-3">
+                            <div class="d-flex justify-content-between align-items-start mb-2 gap-2">
+                                <div>
+                                    <h6 class="fw-bold mb-1" dir="auto">
+                                        ${d.name}
+                                        ${taxiBadge}
+                                        <span class="badge bg-warning text-dark moto-plate-text" dir="auto">Matricule : ${d.motoPlate}</span>
+                                    </h6>
+                                    <small class="text-muted"><i class="fa-solid fa-phone me-1"></i>${phoneDisplay} | <i class="fa-solid fa-key me-1"></i>${keepZero(d.password)} | <i class="fa-solid fa-location-dot text-danger me-1"></i>${d.quartier}</small>
+                                    <div class="d-flex flex-wrap align-items-center gap-1.5 mt-2">
+                                        ${pendingBadge}
+                                        <span class="badge rounded-pill bg-light text-secondary border">Total : ${totalCount}</span>
+                                    </div>
+                                </div>
+                                <div>${blockInfo}</div>
+                            </div>
+                            ${pendingDetailsHtml}
+                            <div class="d-flex flex-wrap gap-1.5 mt-2">
+                                <button class="btn btn-sm btn-outline-primary rounded-3 flex-fill" onclick="adminEditDriver('${d.id}')">
+                                    <i class="fa-solid fa-pen"></i> Modifier
+                                </button>
+                                ${blocked
+                                    ? `<button class="btn btn-sm btn-success rounded-3 flex-fill" onclick="adminUnblockDriver('${d.id}')"><i class="fa-solid fa-unlock"></i> Débloquer</button>`
+                                    : `<button class="btn btn-sm btn-outline-warning text-dark rounded-3 flex-fill" onclick="adminBlockDriver('${d.id}')"><i class="fa-solid fa-clock"></i> Bloquer</button>`
+                                }
+                                <button class="btn btn-sm btn-outline-danger rounded-3 flex-fill" onclick="adminDeleteDriver('${d.id}')">
+                                    <i class="fa-solid fa-trash"></i> Supprimer
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            const recsListEl = document.getElementById('admin-reclamations-list');
+            if (recs.length === 0) {
+                recsListEl.innerHTML = `<div class="text-center text-muted p-4 app-surface-card">Aucune réclamation client reçue.</div>`;
+            } else {
+                recsListEl.innerHTML = recs.map(r => {
+                    const phoneDisplay = keepZero(r.clientPhone);
+                    return `
+                        <div class="app-surface-card p-3 border-start border-4 border-danger">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <strong class="text-dark" dir="auto">${r.clientName} (${phoneDisplay})</strong>
+                                <small class="text-muted">${r.date}</small>
+                            </div>
+                            <div class="small fw-semibold text-danger mb-1" dir="auto">Concernant : ${r.motoInfo}</div>
+                            <p class="small bg-light p-2.5 rounded-3 mb-2" dir="auto">${r.message}</p>
+                            <div class="d-flex flex-wrap gap-2">
+                                <button class="btn btn-sm btn-whatsapp rounded-3 px-3" onclick="replyReclamationWhatsApp('${r.id}')">
+                                    <i class="fa-brands fa-whatsapp me-1"></i>Répondre WhatsApp
+                                </button>
+                                <a href="tel:+${toInternationalDigits(phoneDisplay)}" class="btn btn-sm btn-outline-primary rounded-3">
+                                    <i class="fa-solid fa-phone me-1"></i>Appeler
+                                </a>
+                                <button class="btn btn-sm btn-outline-danger rounded-3 ms-auto" onclick="adminDeleteReclamation('${r.id}')">
+                                    <i class="fa-solid fa-trash me-1"></i>Supprimer
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        function adminAddDriverModal() {
+            closeAllAutocompleteLists();
+            document.getElementById('admin-modal-title').textContent = `Ajouter un Chauffeur (${getServiceLabel()})`;
+            document.getElementById('admin-driver-form').reset();
+            document.getElementById('edit-driver-id').value = '';
+            document.getElementById('edit-taxi-number-group').style.display = isTaxiMode() ? 'block' : 'none';
+            new bootstrap.Modal(document.getElementById('adminEditDriverModal')).show();
+        }
+
+        function adminEditDriver(driverId) {
+            closeAllAutocompleteLists();
+            const driver = getDrivers().find(d => d.id === driverId);
+            if (!driver) return;
+
+            document.getElementById('admin-modal-title').textContent = `Modifier le Chauffeur (${getServiceLabel()})`;
+            document.getElementById('edit-driver-id').value = driver.id;
+            document.getElementById('edit-driver-name').value = driver.name;
+            document.getElementById('edit-driver-phone').value = keepZero(driver.phone);
+            document.getElementById('edit-taxi-number-group').style.display = isTaxiMode() ? 'block' : 'none';
+            document.getElementById('edit-driver-taxi-number').value = keepZero(driver.taxiNumber);
+            document.getElementById('edit-driver-plate').value = sanitizeMotoPlate(driver.motoPlate);
+            document.getElementById('edit-driver-quartier').value = driver.quartier;
+            document.getElementById('edit-driver-pass').value = keepZero(driver.password);
+            document.getElementById('edit-driver-status').value = driver.status;
+
+            new bootstrap.Modal(document.getElementById('adminEditDriverModal')).show();
+        }
+
+        async function saveAdminDriver(e) {
+            e.preventDefault();
+            closeAllAutocompleteLists();
+            const adminBtn = document.getElementById('admin-driver-submit-btn');
+            setButtonLoading(adminBtn, true, 'Enregistrement...');
+            openBlockingLoader('Enregistrement en cours...', 'Sauvegarde des informations du chauffeur...');
+
+            try {
+                const id = keepZero(document.getElementById('edit-driver-id').value);
+                const name = document.getElementById('edit-driver-name').value.trim();
+                const phone = keepZero(document.getElementById('edit-driver-phone').value);
+                const taxiNumber = sanitizeMotoPlate(document.getElementById('edit-driver-taxi-number').value);
+                const motoPlate = sanitizeMotoPlate(document.getElementById('edit-driver-plate').value);
+                const quartier = document.getElementById('edit-driver-quartier').value.trim();
+                const password = keepZero(document.getElementById('edit-driver-pass').value);
+                const status = document.getElementById('edit-driver-status').value;
+
+                const drivers = getDrivers();
+
+                if (id) {
+                    const idx = drivers.findIndex(d => d.id === id);
+                    if (idx !== -1) {
+                        drivers[idx] = {
+                            ...drivers[idx],
+                            serviceType: currentServiceMode,
+                            name,
+                            phone,
+                            taxiNumber,
+                            motoPlate,
+                            quartier,
+                            password,
+                            status
+                        };
+                    }
+                } else {
+                    drivers.push({
+                        id: `drv_${currentServiceMode}_` + Date.now(),
+                        serviceType: currentServiceMode,
+                        name,
+                        phone,
+                        taxiNumber,
+                        motoPlate,
+                        quartier,
+                        password,
+                        status,
+                        isOnline: true,
+                        blockedUntil: null
+                    });
+                }
+
+                await saveDrivers(drivers, 'Enregistrement du chauffeur...');
+                closeBlockingLoader();
+                setButtonLoading(adminBtn, false);
+                bootstrap.Modal.getInstance(document.getElementById('adminEditDriverModal')).hide();
+                Swal.fire({ icon: 'success', title: 'Enregistré', timer: 1200, showConfirmButton: false });
+            } finally {
+                closeBlockingLoader();
+                setButtonLoading(adminBtn, false);
+            }
+        }
+
+        function adminBlockDriver(driverId) {
+            Swal.fire({
+                title: 'Bloquer temporairement',
+                input: 'select',
+                inputOptions: {
+                    '1': '1 Heure',
+                    '6': '6 Heures',
+                    '24': '24 Heures (1 Jour)',
+                    '72': '3 Jours',
+                    '168': '7 Jours',
+                    '720': '30 Jours'
+                },
+                inputPlaceholder: 'Choisir la durée du blocage',
+                showCancelButton: true,
+                confirmButtonText: 'Bloquer',
+                cancelButtonText: 'Annuler',
+                confirmButtonColor: '#d33'
+            }).then(async (result) => {
+                if (result.isConfirmed && result.value) {
+                    openBlockingLoader('Blocage en cours...', 'Mise à jour du statut du compte...');
+                    try {
+                        const hours = parseInt(result.value, 10);
+                        const drivers = getDrivers();
+                        const idx = drivers.findIndex(d => d.id === driverId);
+                        if (idx !== -1) {
+                            drivers[idx].blockedUntil = Date.now() + (hours * 3600 * 1000);
+                            drivers[idx].isOnline = false;
+                            await saveDrivers(drivers, 'Blocage du chauffeur...');
+                            closeBlockingLoader();
+                            Swal.fire('Bloqué', `Chauffeur bloqué pour ${hours} heure(s).`, 'success');
+                        }
+                    } finally {
+                        closeBlockingLoader();
+                    }
+                }
+            });
+        }
+
+        async function adminUnblockDriver(driverId) {
+            openBlockingLoader('Déblocage en cours...', 'Réactivation du compte chauffeur...');
+            try {
+                const drivers = getDrivers();
+                const idx = drivers.findIndex(d => d.id === driverId);
+                if (idx !== -1) {
+                    drivers[idx].blockedUntil = null;
+                    await saveDrivers(drivers, 'Déblocage du chauffeur...');
+                    closeBlockingLoader();
+                    Swal.fire('Débloqué', 'Le compte chauffeur est de nouveau actif.', 'success');
+                }
+            } finally {
+                closeBlockingLoader();
+            }
+        }
+
+        function adminDeleteDriver(driverId) {
+            Swal.fire({
+                title: 'Supprimer ce chauffeur ?',
+                text: 'Cette action est irréversible.',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                confirmButtonText: 'Oui, supprimer',
+                cancelButtonText: 'Annuler'
+            }).then(async (result) => {
+                if (result.isConfirmed) {
+                    openBlockingLoader('Suppression en cours...', 'Retrait du chauffeur...');
+                    try {
+                        const drivers = getDrivers().filter(d => d.id !== driverId);
+                        await saveDrivers(drivers, 'Suppression du chauffeur...');
+                        closeBlockingLoader();
+                        Swal.fire('Supprimé', 'Le chauffeur a été retiré de la plateforme.', 'success');
+                    } finally {
+                        closeBlockingLoader();
+                    }
+                }
+            });
+        }
+
+        async function adminDeleteReclamation(recId) {
+            openBlockingLoader('Suppression en cours...', 'Suppression de la réclamation...');
+            try {
+                const recs = getReclamations().filter(r => r.id !== recId);
+                await saveReclamations(recs, null, 'Suppression de la réclamation...');
+            } finally {
+                closeBlockingLoader();
+            }
+        }
+
+        // ============================================================
+        // 8. MODAL CONTACT CRÉATEUR (212608975435)
+        // ============================================================
+        function openCreatorContactModal() {
+            closeAllAutocompleteLists();
+            const modal = new bootstrap.Modal(document.getElementById('creatorContactModal'));
+            modal.show();
+        }
+
+        function copyCreatorPhone() {
+            const phone = '212608975435';
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(phone).then(() => {
+                    Swal.fire({
+                        toast: true,
+                        position: 'top-end',
+                        icon: 'success',
+                        title: 'Numéro copié : 212608975435',
+                        showConfirmButton: false,
+                        timer: 1500
+                    });
+                });
+            }
+        }
+
+        // ============================================================
+        // INITIALISATION AU CHARGEMENT
+        // ============================================================
+        document.addEventListener('DOMContentLoaded', () => {
+            applyServiceModeUI();
+            initCustomAutocomplete();
+            initDriverReplyAutoMessage();
+            renderClientDrivers();
+            refreshFromCloud(false);
+            startDriverBackgroundPolling();
+            openWelcomeOverlay();
+        });
+    </script>
+</body>
+</html>
